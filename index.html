@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luces de la fuente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f4;--panel:#ffffff;--panel2:#f7faf8;--line:#d8e2dd;--ink:#15231d;--muted:#5b6d65;--acc:#2a7f45;--acc-ink:#ffffff;--acc-luz:#79d48a;--warn:#b7791f}
+body[data-esc=playa]{--acc:#0b7d78;--acc-luz:#5ad1c8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(3vw,16px) 48px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+h1{font:700 clamp(24px,3vw,32px)/1.1 Sora,sans-serif;letter-spacing:-.02em;margin:0}
+
+/* pasos 1 y 2 */
+.elegir{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:14px;margin-bottom:16px}
+.bloque{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;box-shadow:0 1px 2px #1a2b2410}
+.paso{display:flex;align-items:center;gap:10px;font:600 17px/1.2 Sora,sans-serif;margin:0 0 12px}
+.paso em{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:14px;flex:none}
+.opciones{display:grid;gap:8px}
+.opciones.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opciones.tres{grid-template-columns:repeat(3,minmax(0,1fr))}
+.op{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);text-align:left;min-height:78px}
+.op b{font:600 17px/1.2 Sora,sans-serif}
+.op small{color:var(--muted);font-size:13px;line-height:1.2}
+.op:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.op[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,#fff)}
+.op[aria-pressed=true] small{color:var(--ink)}
+.puntos{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.puntos span{display:flex}
+.puntos i{width:13px;height:13px;border-radius:50%;margin-left:-4px;box-shadow:0 0 0 2px var(--panel2)}
+.puntos i:first-child{margin-left:0}
+
+/* paso 3 */
+.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.izq{position:sticky;top:12px;display:flex;flex-direction:column;gap:12px}
+.vista{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(110% 90% at 50% 40%,#0e1d1a 0%,#040908 72%)}
+.fig{position:relative;aspect-ratio:1/0.84}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.difu{display:flex;align-items:center;gap:12px;padding:8px 16px;border-top:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--muted);cursor:pointer}
+.difu span{white-space:nowrap;font-weight:500;color:var(--ink);width:10.5em;flex:none}
+.difu+.difu{border-top:0;padding-top:0}
+.difu input{flex:1;accent-color:var(--acc);height:26px;cursor:pointer}
+.difu output{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.titVista{padding:10px 16px;border-top:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--muted)}
+.titVista b{color:var(--ink)}
+.guardar{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 1px 2px #1a2b2410}
+.btnGuardar{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--acc);color:var(--acc-ink);font:700 18px Sora,sans-serif}
+.btnGuardar:hover{filter:brightness(1.1)}
+.estado:empty{display:none}
+.estado b{color:var(--ink);word-break:break-all}
+.estado{margin:8px 0 0;font-size:14px;color:var(--muted);min-height:1.5em}
+.estado.mal{color:#b3261e}
+.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.link{background:none;border:0;padding:0;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+
+.editor{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px 18px;box-shadow:0 1px 2px #1a2b2410}
+.anillos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.anillos .op{flex-direction:row;align-items:center;min-height:56px}
+.anillos canvas{width:44px;height:44px;flex:none;border-radius:50%;background:#0f1a17}
+.copiar{display:flex;justify-content:flex-end;margin-bottom:6px}
+h3{font:600 15px Sora,sans-serif;margin:16px 0 8px;color:var(--ink)}
+.ayuda{color:var(--muted);font-size:14px;margin:0 0 10px}
+.slots{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.slot{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);padding:0}
+.slot[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
+.slot .x{position:absolute;right:-8px;top:-8px;width:24px;height:24px;border-radius:50%;background:#2a3833;color:#fff;font-size:15px;line-height:24px;text-align:center;border:2px solid var(--panel)}
+.mas{width:46px;height:46px;border-radius:50%;border:2px dashed var(--line);background:none;color:var(--muted);font-size:26px;line-height:1}
+.mas:disabled{opacity:.35}
+.paleta{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}
+.paleta button{aspect-ratio:1;border-radius:10px;border:2px solid transparent;padding:0;box-shadow:inset 0 0 0 1px #0000001a}
+.paleta button:hover{border-color:var(--ink)}
+.paleta button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.barraPaleta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+.barraPaleta .ayuda{margin:0}
+.paleta.editando button{position:relative;border-style:dashed;border-color:var(--muted)}
+.paleta.editando button::after{content:"✎";position:absolute;right:2px;bottom:1px;font-size:12px;line-height:1;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.paleta.editando button[aria-pressed=true]{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--acc)}
+.editorPaleta{margin-top:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,#fff);display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:14px}
+.editorPaleta[hidden]{display:none}
+.editorPaleta p{margin:0;width:100%;color:var(--ink)}
+.editorPaleta label{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500}
+.editorPaleta input{width:52px;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.editorPaleta code{font:13px 'JetBrains Mono',monospace;color:var(--muted)}
+.btnListo{margin-left:auto;min-height:38px;padding:0 16px;border-radius:10px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:600}
+.otro{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--muted);cursor:pointer;width:max-content}
+.otro input{width:44px;height:34px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px;cursor:pointer}
+.efectos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.efecto{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.efecto:hover{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.efecto[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 9%,#fff)}
+.efecto canvas{width:52px;height:52px;border-radius:50%;background:#0f1a17}
+.efecto b{font-weight:600;font-size:13px;text-align:center;line-height:1.2}
+
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;max-width:min(520px,92vw);background:#fff;color:var(--ink);border:1px solid var(--acc);font-size:15px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px #1a2b2430;opacity:0;pointer-events:none;transition:opacity .2s}
+#msg.ver{opacity:1}
+
+@media(max-width:900px){
+  .elegir{grid-template-columns:minmax(0,1fr)}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .izq{position:static}
+  .fig{aspect-ratio:auto;height:min(48vh,390px)}
+}
+@media(max-width:520px){
+  .opciones.tres{grid-template-columns:minmax(0,1fr)}
+  .op{min-height:0}
+  .paleta{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .efectos{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){#msg{transition:none}}
+</style>
+</head>
+<body data-esc="bosque">
+<div class="wrap">
+  <header>
+    <h1>Luces de la fuente</h1>
+  </header>
+
+  <div class="elegir">
+    <section class="bloque" aria-labelledby="t1">
+      <h2 class="paso" id="t1"><em>1</em>Escenario</h2>
+      <div class="opciones dos" id="escenas"></div>
+    </section>
+    <section class="bloque" aria-labelledby="t2">
+      <h2 class="paso" id="t2"><em>2</em>Modo</h2>
+      <div class="opciones tres" id="modos"></div>
+    </section>
+  </div>
+
+  <div class="app">
+    <aside class="izq">
+      <section class="vista" aria-label="Vista previa de los dos anillos">
+        <div class="fig" id="fig"><canvas id="anillo"></canvas></div>
+        <label class="difu"><span>Difuminado del agua</span><input type="range" id="difu" min="0" max="100" step="1"><output id="vDifu"></output></label>
+        <div class="titVista" id="titVista"></div>
+      </section>
+      <section class="guardar">
+        <button class="btnGuardar" id="generar">Generar código</button>
+        <p class="estado" id="estado" role="status"></p>
+        <div class="links">
+          <button class="link" id="importar">Importar un .ino guardado</button>
+        </div>
+        <input type="file" id="archivo" accept=".ino,.txt" hidden>
+      </section>
+    </aside>
+
+    <section class="editor" aria-labelledby="t3">
+      <h2 class="paso" id="t3"><em>3</em>Configura cada anillo</h2>
+      <div class="anillos" id="anillos"></div>
+      <div class="copiar"><button class="link" id="copiarOtro">Copiar al anillo 2</button></div>
+
+      <h3>Colores</h3>
+      <div class="slots" id="slots"></div>
+      <div class="barraPaleta">
+        <p class="ayuda" id="ayudaPaleta">Toca un círculo y luego elige su color. De 1 a 8 colores.</p>
+        <button class="link" id="editarPaleta">Editar paleta</button>
+      </div>
+      <div class="paleta" id="paleta"></div>
+      <div class="editorPaleta" id="editorPaleta" hidden>
+        <p id="textoEditor">Toca un color de la paleta para cambiarlo.</p>
+        <label>Nuevo color <input type="color" id="colorPaleta" disabled></label>
+        <code id="hexPaleta"></code>
+        <button class="link" id="restaurarPaleta">Volver a los colores originales</button>
+        <button class="btnListo" id="listoPaleta">Listo</button>
+      </div>
+      <label class="otro">Otro color <input type="color" id="otro"></label>
+
+      <h3>Secuencia</h3>
+      <div class="efectos" id="efectos"></div>
+    </section>
+  </div>
+
+</div>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<script type="text/plain" id="plantilla">
+/*
+  Fuente LED 5 V — protoboard y cables jumper  (v9: 2 escenarios × 3 modos, colores y secuencia por anillo desde la página)
+  Placa: Arduino NANO (ATmega328P, original o clon)
+    Arduino IDE > Herramientas > Placa: "Arduino Nano"
+                 Herramientas > Procesador: "ATmega328P"
+                   (si da error al subir, usa "ATmega328P (Old Bootloader)": casi todos los clones)
+    Los clones usan el chip USB CH340: si Windows no muestra el puerto COM, instala su driver.
+  Librería: Adafruit NeoPixel (Programa > Incluir librería > Administrar bibliotecas > "Adafruit NeoPixel")
+
+  Conexiones en el Nano:
+    D2  Pulsador modo 1 "Descanso calmo"         → el otro pie a GND (INPUT_PULLUP, sin resistencia)
+    D3  Pulsador modo 2 "Descanso ocio"          → el otro pie a GND
+    D4  Pulsador modo 3 "Descanso manualidades"  → el otro pie a GND
+    D6  DI del anillo 1 (WS2812 de 12 LED), a través de R1 = 330 Ω
+        Anillo 2 (otros 12 LED) encadenado: DO del anillo 1 → DI del anillo 2.
+    D7  S (señal) del módulo pulsador PLAYA      (+ al riel +, − al riel −)
+    D8  S (señal) del módulo pulsador BOSQUE     (+ al riel +, − al riel −)
+    D9  IN2 del relé (canal 2) → bomba de agua 5 V   (IN1 y el canal 1 quedan sin conectar)
+    A0  libre (sin conectar: se usa como fuente de azar)
+
+  Alimentación (fuente de 5 V, 2 A o más):
+    Fuente +5 V → riel + de la protoboard → pin 5V del Nano, 5V de los dos anillos, VCC del relé,
+                  + de los dos módulos pulsadores, COM del canal 2
+    Fuente GND  → riel − de la protoboard → GND del Nano, GND de los dos anillos, GND del relé,
+                  − de los dos módulos, pulsadores de modo, − de la bomba
+    NO uses el pin VIN del Nano con 5 V: VIN necesita 7–12 V. Con 5 V va al pin 5V.
+    Recomendado: condensador de 1000 µF entre 5V y GND junto al anillo, y un diodo
+    1N4007 o 1N5819 en la bomba (franja hacia el +): la bomba se prende y apaga seguido.
+
+  Funcionamiento:
+    - Dos escenarios (Playa y Bosque) con los mismos 3 modos. Cada combinación de
+      escenario y modo tiene sus propios colores y secuencia para cada anillo
+      (2 escenarios × 3 modos × 2 anillos = 12 configuraciones).
+    - Módulo PLAYA / BOSQUE: el anillo muestra esa escena. Si ya estaba, se apaga.
+      (La escena cambia al SOLTAR el botón, con un fundido suave.)
+    - Pulsadores D2, D3, D4: modo 1 calmo, 2 ocio, 3 manualidades. El modo se mantiene
+      al cambiar de escena y los colores cambian con un fundido suave. Si los anillos
+      están apagados, un botón de modo los enciende con la última escena usada.
+    - Cada modo tiene su brillo, su velocidad, su luz blanca y su ritmo de bomba: la
+      bomba se enciende y se apaga a un ritmo distinto en cada modo y así cambia el flujo.
+    - Al encender: primero la bomba (con el ritmo del modo Ocio), 1 s después el anillo
+      aparece en Bosque.
+
+  Configuración elegida en la página "Colores de la fuente":
+@@RESUMEN@@
+
+  Cambiar los colores más adelante:
+    Abre generador_colores_v2.html, pulsa "Importar .ino" y elige este archivo. Cambia lo
+    que quieras, pulsa "Generar código" y vuelve a subir el .ino al Nano con el IDE de Arduino.
+
+  Monitor Serie a 9600 baudios:
+    p = Playa   b = Bosque   1 / 2 / 3 = modo calmo / ocio / manualidades
+    0 = pausar o reanudar la bomba   i = invertir nivel del relé   t = probar el relé
+    ? = mostrar el estado
+
+  USB y fuente a la vez: el Nano tiene un diodo entre el USB y su pin 5V que no deja pasar
+  corriente de la fuente hacia el computador, así que puedes tener S1 encendido y el USB
+  conectado para usar el Monitor Serie. Lo que NO conviene es el USB solo (S1 apagado) con la
+  bomba conectada: el USB no alcanza para moverla y el Nano se puede reiniciar.
+*/
+
+#include <Adafruit_NeoPixel.h>
+#include <math.h>
+
+// ---------- Pines ----------
+const uint8_t PIN_CALMO      = 2;   // modo 1
+const uint8_t PIN_OCIO       = 3;   // modo 2
+const uint8_t PIN_MANUAL     = 4;   // modo 3
+const uint8_t PIN_ANILLO     = 6;
+const uint8_t PIN_MOD_PLAYA  = 7;   // S del módulo pulsador Playa
+const uint8_t PIN_MOD_BOSQUE = 8;   // S del módulo pulsador Bosque
+const uint8_t PIN_RELE_BOMBA = 9;   // IN2 del relé
+
+// ---------- Ajustes ----------
+const uint8_t LEDS_POR_ANILLO = 12;                    // LED de cada anillo
+const uint8_t NUM_ANILLOS     = 2;                     // el anillo 2 va encadenado al DO del anillo 1
+const uint8_t TOTAL_LEDS      = LEDS_POR_ANILLO * NUM_ANILLOS;
+
+// Nivel que ACTIVA el canal del relé de la bomba.
+//   false = se activa con LOW  (la mayoría de los módulos de 2 canales)
+//   true  = se activa con HIGH
+// Si funciona al revés, cambia este valor (o pruébalo antes con la tecla i).
+bool BOMBA_ACTIVA_EN_ALTO = false;
+
+const unsigned long ANTIRREBOTE_MS     = 25;
+const unsigned long ESPERA_ARRANQUE_MS = 1000;   // bomba primero, anillo después
+const unsigned long CUADRO_MS          = 25;     // un cuadro cada 25 ms (40 por segundo)
+const unsigned long FUNDIDO_MS         = 1800;   // duración del cambio entre escenas
+const float         CAMBIO_MODO_MS     = 700;    // suavidad del cambio entre modos
+const float         REFLEJO_AGUA       = 0.22;   // cuánto ondula el reflejo de agua
+
+// ---------- Tipos ----------
+// (Van aquí arriba, antes de cualquier función: el IDE de Arduino agrega
+//  declaraciones automáticas al principio y necesita conocer estos tipos.)
+struct Color { float r, g, b; };
+
+enum Escena { APAGADO, PLAYA, BOSQUE };
+
+// La configuración que manda la página, toda en bytes (en el mismo orden que la página)
+struct EscenaCfg {
+  uint8_t sec;          // número de secuencia (0 a 19)
+  uint8_t vel10;        // velocidad × 10 (5 = lenta, 10 = normal, 18 = rápida)
+  uint8_t ncol;         // cuántos colores usa (1 a 8)
+  uint8_t col[8][3];    // los colores, en rojo, verde, azul (hasta 8)
+  uint8_t dest;         // destellos (luciérnagas o sol): 1 sí, 0 no
+  uint8_t colDest[3];   // color de los destellos
+  uint8_t agua;         // reflejo de agua: 1 sí, 0 no
+  uint8_t brillo;       // brillo de este anillo, 0 a 100 %
+};
+struct ModoCfg {
+  uint8_t brillo;       // 0 a 255
+  uint8_t vel10;        // velocidad del modo × 10
+  uint8_t blanco;       // luz blanca cálida mezclada, 0 a 100 %
+  uint8_t bombaOn;      // bomba encendida, en medios segundos (0 = bomba apagada en este modo)
+  uint8_t bombaOff;     // bomba apagada, en medios segundos (0 = bomba continua)
+};
+struct Config {
+  EscenaCfg esc[2][3][2];  // [escena][modo][anillo]: escena 0 = Playa, 1 = Bosque;
+                           // modo 0 calmo, 1 ocio, 2 manualidades; anillo 0 = anillo 1, 1 = anillo 2
+  ModoCfg modo[3];         // brillo, velocidad, luz blanca y bomba de cada modo
+};                         // 12 × 33 + 15 = 411 bytes en total
+
+// Destellos que aparecen y se apagan solos (luciérnagas o brillos de sol)
+struct Destello {
+  int8_t led;               // -1 = libre
+  unsigned long inicio;
+  unsigned int duracion;
+};
+const uint8_t MAX_DESTELLOS = 3;
+
+// Antirrebote para cada botón (sirve para pulsadores sueltos y para módulos)
+struct Boton {
+  uint8_t pin;
+  bool activoAlto;       // true = da HIGH al presionar
+  bool presionado;       // estado estable
+  bool lectura;          // última lectura
+  unsigned long cambio;
+};
+
+//@@CONFIG@@
+
+const Color BLANCO_CALIDO = { 170, 140, 100 };
+const uint8_t NUM_SECUENCIAS = 40;
+const char *const NOMBRE_MODO[3] = { "Descanso calmo", "Descanso ocio", "Descanso manualidades" };
+
+// ---------- Estado ----------
+Config cfg;                        // la configuración en uso
+
+Escena escena = BOSQUE;            // escena elegida
+Escena escenaAnterior = APAGADO;   // escena desde la que se hace el fundido
+Escena ultimaEscena = BOSQUE;      // para volver a encender con un botón de modo
+unsigned long inicioFundido = 0;
+
+uint8_t modoLuz = 1;               // 0 calmo, 1 ocio, 2 manualidades
+uint8_t modoAnterior = 1;          // modo desde el que se hace el fundido
+float brilloAct, velAct, blancoAct;   // valores actuales (van hacia los del modo)
+float tAnim = 0;                   // tiempo de la animación
+
+bool bombaHabilitada = true;       // tecla 0 o la página la pueden pausar
+bool bombaAhora = false;           // si en este momento la bomba está encendida
+unsigned long inicioFaseBomba = 0;
+
+
+Destello destellos[2][2][MAX_DESTELLOS];   // [anillo][escena]: escena 0 = Playa (sol), 1 = Bosque (luciérnagas)
+unsigned long proximoDestello[2][2];
+
+Boton botonCalmo   = { PIN_CALMO,      false, false, false, 0 };
+Boton botonOcio    = { PIN_OCIO,       false, false, false, 0 };
+Boton botonManual  = { PIN_MANUAL,     false, false, false, 0 };
+Boton moduloPlaya  = { PIN_MOD_PLAYA,  true,  false, false, 0 };   // nivel se detecta al encender
+Boton moduloBosque = { PIN_MOD_BOSQUE, true,  false, false, 0 };
+
+
+Adafruit_NeoPixel anillo(TOTAL_LEDS, PIN_ANILLO, NEO_GRB + NEO_KHZ800);   // los dos anillos, uno tras otro
+
+// =====================================================================
+//  BOTONES
+// =====================================================================
+
+bool leerPresionado(Boton &b) {
+  return digitalRead(b.pin) == (b.activoAlto ? HIGH : LOW);
+}
+
+void iniciarBoton(Boton &b) {
+  b.presionado = b.lectura = leerPresionado(b);
+  b.cambio = millis();
+}
+
+// Módulo pulsador: lo que lee en reposo es "suelto"; lo contrario es "presionado"
+void detectarModulo(Boton &b) {
+  b.activoAlto = (digitalRead(b.pin) == LOW);
+  iniciarBoton(b);
+}
+
+// Devuelve +1 al presionar, -1 al soltar, 0 si no cambió
+int actualizarBoton(Boton &b) {
+  bool ahora = leerPresionado(b);
+  if (ahora != b.lectura) {
+    b.lectura = ahora;
+    b.cambio = millis();
+  }
+  if ((millis() - b.cambio) >= ANTIRREBOTE_MS && b.lectura != b.presionado) {
+    b.presionado = b.lectura;
+    return b.presionado ? 1 : -1;
+  }
+  return 0;
+}
+
+// =====================================================================
+//  SECUENCIAS DEL ANILLO
+// =====================================================================
+
+__attribute__((noinline)) Color mezclar(Color a, Color b, float t) {          // t = 0 → a, t = 1 → b
+  Color c = { a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t };
+  return c;
+}
+__attribute__((noinline)) Color sumar(Color a, Color b, float k) {             // a + b·k
+  Color c = { a.r + b.r * k, a.g + b.g * k, a.b + b.b * k };
+  return c;
+}
+__attribute__((noinline)) Color escalar(Color a, float k) {
+  Color c = { a.r * k, a.g * k, a.b * k };
+  return c;
+}
+__attribute__((noinline)) Color aColor(const uint8_t *v) {
+  Color c = { (float)v[0], (float)v[1], (float)v[2] };
+  return c;
+}
+__attribute__((noinline)) float onda(float x) { return 0.5 + 0.5 * sin(x); }   // seno de 0 a 1
+float fraccion(float x) { return x - floor(x); }
+float entre01(float x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+// distancia entre dos posiciones del anillo, dando la vuelta por el lado más corto
+__attribute__((noinline)) float distCirc(float a, float b) {
+  float d = fmod(fabs(a - b), (float)LEDS_POR_ANILLO);
+  return d > LEDS_POR_ANILLO / 2.0 ? LEDS_POR_ANILLO - d : d;
+}
+// azar que se repite igual cada vez (para lluvia, estrellas, chispas...)
+uint8_t azar8(uint16_t x) {
+  x ^= x << 7;
+  x ^= x >> 9;
+  x ^= x << 8;
+  return (x ^ (x >> 8)) & 255;
+}
+__attribute__((noinline)) float azar(long k) { return azar8((uint16_t)k) / 255.0; }
+
+__attribute__((noinline)) Color colorN(const Color *c, uint8_t n, long k) {
+  k %= n; if (k < 0) k += n;
+  return c[k];
+}
+
+// Recorre los colores en forma suave (p = 0 → color 1, p = 1 → color 2, ...)
+__attribute__((noinline)) Color colorPaleta(const Color *c, uint8_t n, float p) {
+  p = fmod(p, (float)n); if (p < 0) p += n;
+  int k = (int)p;
+  float f = p - k; f = f * f * (3 - 2 * f);
+  return mezclar(c[k], c[(k + 1) % n], f);
+}
+
+Color secuencia(uint8_t sec, const Color *c, uint8_t n, uint8_t i, float t) {
+  float a = (float)i / LEDS_POR_ANILLO;
+  if (sec == 0 && USA(0)) return c[i * n / LEDS_POR_ANILLO];                          // Fijo
+  if (sec == 1 && USA(1)) {                                                    // Respirar
+    float ph = t * 0.35;
+    float b = 0.5 - 0.5 * cos(TWO_PI * ph);
+    return escalar(colorN(c, n, (long)floor(ph)), 0.1 + 0.9 * b);
+  }
+  if (sec == 2 && USA(2))                                                      // Ola
+    return escalar(colorPaleta(c, n, a * n + t * 0.25), 0.75 + 0.25 * onda(TWO_PI * a * 2 + t * 1.3));
+  if (sec == 3 && USA(3)) {                                                    // Cometa
+    float cabeza = fmod(t * 0.5, 1.0) * LEDS_POR_ANILLO;
+    float d = cabeza - i; if (d < 0) d += LEDS_POR_ANILLO;
+    float cola = exp(-d * 0.9);
+    long vuelta = (long)floor(t * 0.5);
+    Color cc = (n > 1) ? colorN(c + 1, n - 1, vuelta) : c[0];
+    return sumar(escalar(c[0], n > 1 ? 0.12 : 0.06), cc, cola);
+  }
+  if (sec == 4 && USA(4)) {                                                    // Titilar
+    float b = onda(t * (1.1 + 0.23 * i) + i * 2.1);
+    b = b * b * b * b;
+    return sumar(escalar(c[0], 0.08), colorN(c, n, i), b);
+  }
+  if (sec == 5 && USA(5)) {                                                    // Carrusel
+    Color dos[2] = { c[0], escalar(c[0], 0.08) };
+    const Color *L = (n > 1) ? c : dos;
+    uint8_t m = (n > 1) ? n : 2;
+    float ph = t * 0.8;
+    long k = (long)floor(ph);
+    float f = ph - k; f = f * f * (3 - 2 * f);
+    return mezclar(colorN(L, m, i + k), colorN(L, m, i + k + 1), f);
+  }
+  Color c1 = colorN(c, n, 1);
+  Color fondo = escalar(c[0], 0.08);
+  if (sec == 6 && USA(6)) {                                                    // Vaivén
+    float pos = (0.5 - 0.5 * cos(TWO_PI * t * 0.25)) * (LEDS_POR_ANILLO - 1);
+    float d = i - pos;
+    return sumar(fondo, colorPaleta(c, n, t * 0.2), exp(-d * d * 0.5));
+  }
+  if (sec == 7 && USA(7)) {                                                    // Doble cometa
+    float cabeza = fraccion(t * 0.5) * LEDS_POR_ANILLO;
+    float d1 = cabeza - i; if (d1 < 0) d1 += LEDS_POR_ANILLO;
+    float d2 = cabeza + LEDS_POR_ANILLO / 2.0 - i; if (d2 >= LEDS_POR_ANILLO) d2 -= LEDS_POR_ANILLO; if (d2 < 0) d2 += LEDS_POR_ANILLO;
+    return sumar(escalar(c[0], exp(-d1 * 0.9)), c1, exp(-d2 * 0.9));
+  }
+  if (sec == 8 && USA(8)) {                                                    // Latido
+    float ph = fraccion(t * 0.8), x1 = ph - 0.1, x2 = ph - 0.3;
+    float b = exp(-x1 * x1 / 0.003) + 0.6 * exp(-x2 * x2 / 0.003);
+    if (b > 1) b = 1;
+    return escalar(colorN(c, n, (long)floor(t * 0.8)), 0.08 + 0.92 * b);
+  }
+  if (sec == 9 && USA(9)) {                                                    // Tormenta
+    float f = onda(t * 7.3) * onda(t * 3.1 + 1) * onda(t * 1.7 + 2);
+    f = f * f * f; f = f * f;
+    return sumar(escalar(c[0], 0.12), c1, f * (0.6 + 0.4 * onda(i * 1.3 + t * 20)));
+  }
+  if (sec == 10 && USA(10)) {                                                   // Llama
+    float b = 0.55 + 0.45 * (onda(t * 7 + i * 1.7) * 0.5 + onda(t * 13 + i * 2.9) * 0.3 + onda(t * 3.1 + i) * 0.2);
+    return escalar(mezclar(c[0], c1, onda(t * 5 + i * 1.3)), b);
+  }
+  if (sec == 11 && USA(11)) {                                                   // Gotas
+    float x = t * 0.5 + i * 0.618;
+    long k = (long)floor(x);
+    return sumar(escalar(c[0], 0.05), colorN(c, n, k + i), exp(-(x - k) * 6));
+  }
+  if (sec == 12 && USA(12)) {                                                   // Llenar
+    float x = t * 0.15;
+    long vuelta = (long)floor(x);
+    float ph = (x - vuelta) * 2;
+    float nivel = (ph < 1) ? ph * LEDS_POR_ANILLO : (2 - ph) * LEDS_POR_ANILLO;
+    float b = nivel - i; if (b < 0) b = 0; if (b > 1) b = 1;
+    return sumar(escalar(c[0], 0.04), colorN(c, n, vuelta), b);
+  }
+  if (sec == 13 && USA(13)) {                                                   // Espejo
+    float pos = (0.5 - 0.5 * cos(TWO_PI * t * 0.3)) * LEDS_POR_ANILLO / 2.0;
+    float j = (i <= LEDS_POR_ANILLO / 2) ? i : LEDS_POR_ANILLO - i;
+    float d = j - pos;
+    return sumar(escalar(c[0], 0.1), colorPaleta(c, n, t * 0.2), exp(-d * d * 0.6));
+  }
+  if (sec == 14 && USA(14)) return escalar(colorPaleta(c, n, a * n), 0.55 + 0.45 * onda(t * 0.8));   // Degradé
+  if (sec == 15 && USA(15)) {                                                   // Marquesina
+    long paso = (long)floor(t * 4);
+    return ((i + paso) % 3 == 0) ? colorN(c, n, paso / 3) : escalar(c[0], 0.05);
+  }
+  if (sec == 16 && USA(16)) return colorPaleta(c, n, a * n * 2 - t * 0.8);                           // Remolino
+  if (sec == 17 && USA(17)) {                                                   // Marea
+    float b = onda(TWO_PI * a - t * 1.5); b = b * b;
+    return escalar(mezclar(c[0], c1, b), 0.2 + 0.8 * b);
+  }
+  if (sec == 18 && USA(18)) {                                                   // Confeti
+    float x = t * 1.5 + i * 0.37;
+    long k = (long)floor(x);
+    float e = 1 - (x - k); e = e * e;
+    return escalar(colorN(c, n, k * 7 + i * 5 + (k * i) % 3), e);
+  }
+  if (sec == 20 && USA(20)) {                                                   // Aurora
+    float p = n * (0.5 + 0.5 * sin(TWO_PI * a + t * 0.4)) + t * 0.1;
+    return escalar(colorPaleta(c, n, p), 0.35 + 0.65 * onda(TWO_PI * a * 2 - t * 0.7));
+  }
+  if (sec == 21 && USA(21)) {                                                   // Oleaje
+    float b = onda(TWO_PI * a * 3 - t * 2.0) * onda(TWO_PI * a - t * 0.5);
+    return escalar(colorPaleta(c, n, a * n + t * 0.05), 0.12 + 0.88 * b);
+  }
+  if (sec == 22 && USA(22)) {                                                   // Péndulo
+    float d = distCirc(i, LEDS_POR_ANILLO / 2.0 + sin(t * 1.2) * LEDS_POR_ANILLO * 0.3);
+    return sumar(escalar(c[0], 0.06), colorPaleta(c, n, t * 0.1), exp(-d * d * 0.6));
+  }
+  if (sec == 23 && USA(23)) {                                                   // Lluvia
+    float x = t * 0.7 + azar(i * 7) * 3;
+    long k = (long)floor(x);
+    if (azar(k * 11 + i * 3) > 0.45) return escalar(c[0], 0.04);
+    return sumar(escalar(c[0], 0.04), colorN(c, n, k + i), exp(-(x - k) * 5));
+  }
+  if (sec == 24 && USA(24)) {                                                   // Estrellas
+    float x = t * 0.5 + azar(i * 5 + 1) * 4;
+    long k = (long)floor(x);
+    float b = (azar(k * 13 + i * 7) < 0.4) ? sin(PI * (x - k)) : 0;
+    return sumar(escalar(c[0], 0.05), colorN(c, n, k * 3 + i), b * b * b);
+  }
+  if (sec == 25 && USA(25)) {                                                   // Burbujas
+    Color s = escalar(c[0], 0.05);
+    for (uint8_t j = 0; j < 3; j++) {
+      float p = fraccion(t * 0.25 + j / 3.0);                        // 0 abajo, 1 arriba
+      float h = LEDS_POR_ANILLO / 2.0 * (1 - p);
+      float d1 = distCirc(i, h), d2 = distCirc(i, LEDS_POR_ANILLO - h);
+      float d = d1 < d2 ? d1 : d2;
+      s = sumar(s, colorN(c, n, j), exp(-d * d * 1.2) * sin(PI * p));
+    }
+    return s;
+  }
+  if (sec == 26 && USA(26)) {                                                   // Amanecer
+    float h = 0.5 - 0.5 * cos(TWO_PI * a);                           // 0 arriba, 1 abajo
+    float b = entre01((onda(t * 0.4 - 1.57) * 1.3 - (1 - h)) * 3);
+    return escalar(colorPaleta(c, n, (1 - h) * (n - 1)), 0.05 + 0.95 * b);
+  }
+  if (sec == 27 && USA(27)) {                                                   // Respiro alterno
+    bool mitad = i < LEDS_POR_ANILLO / 2;
+    float b = 0.5 - 0.5 * cos(TWO_PI * t * 0.3 + (mitad ? 0 : PI));
+    return escalar(colorN(c, n, mitad ? 0 : 1), 0.08 + 0.92 * b);
+  }
+  if (sec == 28 && USA(28)) {                                                   // Pétalos
+    uint8_t m = n < 3 ? 3 : n;
+    float x = a * m + t * 0.1;
+    long k = (long)floor(x);
+    float s = sin(PI * (x - k));
+    return escalar(colorN(c, n, k), s * s);
+  }
+  if (sec == 29 && USA(29)) {                                                   // Persecución
+    uint8_t m = n < 2 ? 2 : n;
+    Color s = escalar(c[0], 0);
+    for (uint8_t j = 0; j < m; j++) {
+      float d = distCirc(i, fraccion(t * 0.3 + (float)j / m) * LEDS_POR_ANILLO);
+      s = sumar(s, colorN(c, n, j), exp(-d * d * 1.5));
+    }
+    return s;
+  }
+  if (sec == 30 && USA(30)) {                                                   // Ondas
+    float d = (i <= LEDS_POR_ANILLO / 2 ? i : LEDS_POR_ANILLO - i) / (LEDS_POR_ANILLO / 2.0);               // 0 arriba, 1 abajo
+    float b = onda(TWO_PI * (d * 1.5 - t * 0.6));
+    return escalar(colorPaleta(c, n, d * (n - 1) + t * 0.1), 0.08 + 0.92 * b * b);
+  }
+  if (sec == 31 && USA(31)) {                                                   // Escarcha
+    float x = t * 0.8 + azar(i * 3 + 2) * 5;
+    long k = (long)floor(x);
+    float b = (azar(k * 17 + i) > 0.8) ? exp(-(x - k) * 6) : 0;
+    Color blanco = { 255, 255, 255 };
+    return sumar(escalar(c[i * n / LEDS_POR_ANILLO], 0.55), blanco, b * 0.8);
+  }
+  if (sec == 32 && USA(32)) {                                                   // Brasas
+    float b = onda(t * (0.5 + azar(i * 9 + 4) * 0.8) + azar(i * 5 + 3) * 6.28);
+    b = b * b;
+    return escalar(mezclar(c[0], c1, b), 0.15 + 0.85 * b);
+  }
+  if (sec == 33 && USA(33)) {                                                   // Medusa
+    float b = onda(t * 1.5 - TWO_PI * a); b = b * b; b = b * b;
+    return escalar(colorPaleta(c, n, t * 0.1 + a), 0.06 + 0.94 * b * (0.4 + 0.6 * onda(t * 0.5)));
+  }
+  if (sec == 34 && USA(34)) {                                                   // Pincel
+    float x = t * 0.25;
+    long vuelta = (long)floor(x);
+    return mezclar(colorN(c, n, vuelta), colorN(c, n, vuelta + 1), entre01((x - vuelta) * LEDS_POR_ANILLO - i));
+  }
+  if (sec == 35 && USA(35)) {                                                   // Faro
+    float d = distCirc(i, fraccion(t * 0.2) * LEDS_POR_ANILLO);
+    return sumar(escalar(c[0], 0.08), c1, exp(-d * d * 0.15));
+  }
+  if (sec == 36 && USA(36)) {                                                   // Corrientes
+    float b1 = onda(TWO_PI * a - t), b2 = onda(TWO_PI * a * 2 + t * 0.8);
+    return sumar(escalar(c[0], b1 * b1 * b1), c1, b2 * b2 * b2);
+  }
+  if (sec == 37 && USA(37)) return mezclar(c[0], c1, onda(TWO_PI * a + t * 0.5));   // Yin yang
+  if (sec == 38 && USA(38)) {                                                   // Fuegos artificiales
+    float x = t * 0.5;
+    long k = (long)floor(x);
+    float f = x - k;
+    float d = distCirc(i, azar8((uint16_t)(k * 29 + 7)) % LEDS_POR_ANILLO) - f * LEDS_POR_ANILLO / 2.0;
+    return sumar(escalar(c[0], 0.03), colorN(c, n, k), exp(-d * d * 1.5) * (1 - f));
+  }
+  if (sec == 39 && USA(39)) return escalar(colorPaleta(c, n, t * 0.05), 0.55 + 0.45 * onda(t * 0.5));   // Meditación
+  return colorPaleta(c, n, t * 0.15);                                // Fundido
+}
+
+void reiniciarDestellos(Destello *d) {
+  for (uint8_t k = 0; k < MAX_DESTELLOS; k++) d[k].led = -1;
+}
+
+// Hace nacer destellos al azar y los libera cuando terminan
+void actualizarDestellos(Destello *d, unsigned long &proximo, unsigned long ahora,
+                         unsigned int durMin, unsigned int durMax,
+                         unsigned int esperaMin, unsigned int esperaMax) {
+  for (uint8_t k = 0; k < MAX_DESTELLOS; k++) {
+    if (d[k].led >= 0 && ahora - d[k].inicio >= d[k].duracion) d[k].led = -1;
+  }
+  if (ahora >= proximo) {
+    for (uint8_t k = 0; k < MAX_DESTELLOS; k++) {
+      if (d[k].led < 0) {
+        d[k].led = random(LEDS_POR_ANILLO);
+        d[k].inicio = ahora;
+        d[k].duracion = random(durMin, durMax);
+        break;
+      }
+    }
+    proximo = ahora + random(esperaMin, esperaMax) / velAct;
+  }
+}
+
+// Cuánto brilla un destello en este LED (0 a 1), con subida y bajada suaves
+float brilloDestello(Destello *d, uint8_t i, unsigned long ahora) {
+  float total = 0;
+  for (uint8_t k = 0; k < MAX_DESTELLOS; k++) {
+    if (d[k].led < 0) continue;
+    float p = (float)(ahora - d[k].inicio) / d[k].duracion;   // 0 a 1
+    float e = sin(PI * p);                                    // sube y baja
+    e = e * e;
+    if (d[k].led == i) total += e;
+    else if ((d[k].led + 1) % LEDS_POR_ANILLO == i || (d[k].led + LEDS_POR_ANILLO - 1) % LEDS_POR_ANILLO == i)
+      total += e * 0.18;                                      // halo en los vecinos
+  }
+  return total > 1 ? 1 : total;
+}
+
+// Reflejo de agua: el brillo ondula alrededor del anillo como luz bajo el agua
+float reflejoAgua(uint8_t i, float t) {
+  float a = TWO_PI * i / LEDS_POR_ANILLO;
+  float o = sin(a * 2 + t * 1.6) * 0.6 + sin(a * 5 - t * 2.3 + 1.7) * 0.4;   // -1 a 1
+  return 1.0 + REFLEJO_AGUA * o;
+}
+
+// Color del LED i del anillo r en una escena, ya con la luz blanca del modo
+Color colorEscena(Escena e, uint8_t modo, uint8_t r, uint8_t i, float t, unsigned long ahora) {
+  Color negro = { 0, 0, 0 };
+  if (e == APAGADO) return negro;
+  uint8_t k = (e == PLAYA) ? 0 : 1;
+  const EscenaCfg &s = cfg.esc[k][modo][r];
+  Color pal[8];
+  for (uint8_t j = 0; j < s.ncol; j++) pal[j] = aColor(s.col[j]);
+  Color c = secuencia(s.sec, pal, s.ncol, i, t * s.vel10 / 10.0);
+  if (s.agua) c = escalar(c, reflejoAgua(i, t));
+  if (s.dest) c = sumar(c, aColor(s.colDest), brilloDestello(destellos[r][k], i, ahora));
+  return escalar(mezclar(c, BLANCO_CALIDO, blancoAct), s.brillo / 100.0);   // brillo propio del anillo
+}
+
+uint8_t limitar(float v) {
+  if (v < 0) return 0;
+  if (v > 255) return 255;
+  return (uint8_t)(v + 0.5);
+}
+
+// Dibuja un cuadro de la animación (con fundido si se acaba de cambiar de escena)
+void dibujarAnillo() {
+  static unsigned long ultimoCuadro = 0;
+  unsigned long ahora = millis();
+  unsigned long dt = ahora - ultimoCuadro;
+  if (dt < CUADRO_MS) return;
+  ultimoCuadro = ahora;
+  if (dt > 200) dt = 200;
+
+  // Los valores actuales se acercan de a poco a los del modo elegido
+  const ModoCfg &m = cfg.modo[modoLuz];
+  float k = dt / CAMBIO_MODO_MS;
+  if (k > 1) k = 1;
+  brilloAct += (m.brillo - brilloAct) * k;
+  velAct    += (m.vel10 / 10.0 - velAct) * k;
+  blancoAct += (m.blanco / 100.0 - blancoAct) * k;
+
+  tAnim += dt / 1000.0 * velAct;
+  float t = tAnim;
+
+  for (uint8_t r = 0; r < NUM_ANILLOS; r++) {
+    actualizarDestellos(destellos[r][0], proximoDestello[r][0], ahora,  500, 1200,  700, 2200);
+    actualizarDestellos(destellos[r][1], proximoDestello[r][1], ahora, 1400, 3200, 1500, 4500);
+  }
+
+  float f = (float)(ahora - inicioFundido) / FUNDIDO_MS;      // 0 a 1
+  if (f > 1) f = 1;
+  f = f * f * (3 - 2 * f);                                    // fundido suave
+
+  float escala = brilloAct / 255.0;
+  for (uint8_t r = 0; r < NUM_ANILLOS; r++) {
+    for (uint8_t i = 0; i < LEDS_POR_ANILLO; i++) {
+      Color c = colorEscena(escena, modoLuz, r, i, t, ahora);
+      if (f < 1) c = mezclar(colorEscena(escenaAnterior, modoAnterior, r, i, t, ahora), c, f);
+      c = escalar(c, escala);
+      anillo.setPixelColor(r * LEDS_POR_ANILLO + i, limitar(c.r), limitar(c.g), limitar(c.b));
+    }
+  }
+  anillo.show();
+}
+
+void cambiarEscena(Escena nueva) {
+  escenaAnterior = escena;
+  modoAnterior = modoLuz;
+  escena = nueva;
+  inicioFundido = millis();
+}
+
+// =====================================================================
+//  BOMBA: cada modo tiene su ritmo de encendido y apagado
+// =====================================================================
+
+void escribirRele(uint8_t pin, bool encender, bool activoEnAlto) {
+  bool nivel = activoEnAlto ? encender : !encender;
+  digitalWrite(pin, nivel ? HIGH : LOW);
+}
+
+void aplicarBomba() { escribirRele(PIN_RELE_BOMBA, bombaAhora, BOMBA_ACTIVA_EN_ALTO); }
+
+// Empieza el ritmo del modo desde "encendida"
+void reiniciarBomba() {
+  bombaAhora = bombaHabilitada && cfg.modo[modoLuz].bombaOn > 0;
+  inicioFaseBomba = millis();
+  aplicarBomba();
+}
+
+void actualizarBomba() {
+  const ModoCfg &m = cfg.modo[modoLuz];
+  bool quiere;
+  if (!bombaHabilitada || m.bombaOn == 0) quiere = false;       // pausada o apagada en este modo
+  else if (m.bombaOff == 0) quiere = true;                      // continua
+  else {                                                        // pulsos
+    unsigned long fase = (bombaAhora ? m.bombaOn : m.bombaOff) * 500UL;
+    quiere = (millis() - inicioFaseBomba >= fase) ? !bombaAhora : bombaAhora;
+  }
+  if (quiere != bombaAhora) {
+    bombaAhora = quiere;
+    inicioFaseBomba = millis();
+    aplicarBomba();
+  }
+}
+
+// =====================================================================
+//  MENSAJES
+// =====================================================================
+
+// Imprime medios segundos como "4" o "4,5" (sin usar números con decimales)
+void imprimirMedios(uint8_t medios) {
+  Serial.print(medios / 2);
+  if (medios & 1) Serial.print(F(",5"));
+}
+
+void informar() {
+  const ModoCfg &m = cfg.modo[modoLuz];
+  Serial.print(F("Anillo: "));
+  Serial.print(escena == BOSQUE ? F("Bosque") : escena == PLAYA ? F("Playa") : F("apagado"));
+  Serial.print(F("  |  Modo: "));
+  Serial.print(modoLuz + 1);
+  Serial.print(' ');
+  Serial.print(NOMBRE_MODO[modoLuz]);
+  Serial.print(F("  |  Bomba: "));
+  if (!bombaHabilitada)     Serial.print(F("en pausa"));
+  else if (m.bombaOn == 0)  Serial.print(F("apagada"));
+  else if (m.bombaOff == 0) Serial.print(F("continua"));
+  else {
+    imprimirMedios(m.bombaOn);
+    Serial.print(F(" s on / "));
+    imprimirMedios(m.bombaOff);
+    Serial.print(F(" s off"));
+  }
+  Serial.print(F(" (rele "));
+  Serial.print(BOMBA_ACTIVA_EN_ALTO ? F("HIGH") : F("LOW"));
+  Serial.println(F(")"));
+}
+
+void informarModulos() {
+  Serial.print(F("Playa D7: "));
+  Serial.print(moduloPlaya.activoAlto ? F("HIGH") : F("LOW"));
+  Serial.print(F(" | Bosque D8: "));
+  Serial.println(moduloBosque.activoAlto ? F("HIGH") : F("LOW"));
+}
+
+// =====================================================================
+//  ACCIONES
+// =====================================================================
+
+// Módulos: mismo módulo otra vez = apagar
+void elegirEscena(Escena nueva) {
+  if (escena == nueva) {
+    cambiarEscena(APAGADO);
+  } else {
+    cambiarEscena(nueva);
+    ultimaEscena = nueva;
+  }
+  informar();
+}
+
+void elegirModoLuz(uint8_t m) {
+  if (escena == APAGADO) {                // si estaba apagado, enciende con la última escena
+    modoLuz = m;
+    cambiarEscena(ultimaEscena);
+  } else if (m != modoLuz) {              // los colores del modo nuevo llegan con un fundido
+    escenaAnterior = escena;
+    modoAnterior = modoLuz;
+    modoLuz = m;
+    inicioFundido = millis();
+  }
+  reiniciarBomba();                       // el ritmo del nuevo modo parte de cero
+  informar();
+}
+
+void pausarBomba(bool pausar) {
+  bombaHabilitada = !pausar;
+  reiniciarBomba();
+  informar();
+}
+
+// Prueba del relé: la bomba se apaga y se vuelve a encender una vez
+void probarRele() {
+  Serial.println(F("Prueba rele D9: bomba APAGADA 2 s"));
+  bombaAhora = false; aplicarBomba(); delay(2000);
+  Serial.println(F("Bomba ENCENDIDA 2 s: clic y gira"));
+  bombaAhora = true;  aplicarBomba(); delay(2000);
+  reiniciarBomba();
+  Serial.println(F("Fin. Si fue al reves: tecla i"));
+  informar();
+}
+
+// =====================================================================
+//  PUERTO SERIE: teclas del Monitor Serie
+// =====================================================================
+
+void comandoCorto(char c) {
+  if (c == 'p') elegirEscena(PLAYA);
+  if (c == 'b') elegirEscena(BOSQUE);
+  if (c == '1') elegirModoLuz(0);
+  if (c == '2') elegirModoLuz(1);
+  if (c == '3') elegirModoLuz(2);
+  if (c == '0') pausarBomba(bombaHabilitada);
+  if (c == 'i') { BOMBA_ACTIVA_EN_ALTO = !BOMBA_ACTIVA_EN_ALTO; aplicarBomba(); informar(); }
+  if (c == 't') probarRele();
+  if (c == '?') { informarModulos(); informar(); }
+}
+
+void leerSerie() {
+  while (Serial.available()) comandoCorto(Serial.read());
+}
+
+// =====================================================================
+//  PROGRAMA
+// =====================================================================
+
+void setup() {
+  // Relé APAGADO antes de convertir el pin en salida (así no da un pulso al partir)
+  escribirRele(PIN_RELE_BOMBA, false, BOMBA_ACTIVA_EN_ALTO);
+  pinMode(PIN_RELE_BOMBA, OUTPUT);
+
+  pinMode(PIN_CALMO, INPUT_PULLUP);
+  pinMode(PIN_OCIO, INPUT_PULLUP);
+  pinMode(PIN_MANUAL, INPUT_PULLUP);
+  pinMode(PIN_MOD_PLAYA, INPUT);      // los módulos traen su propia resistencia
+  pinMode(PIN_MOD_BOSQUE, INPUT);
+
+  Serial.begin(9600);
+  randomSeed(analogRead(A0));     // A0 libre: da un azar distinto en cada encendido
+
+  memcpy_P(&cfg, &CONFIG_FABRICA, sizeof(Config));
+  brilloAct = cfg.modo[modoLuz].brillo;
+  velAct    = cfg.modo[modoLuz].vel10 / 10.0;
+  blancoAct = cfg.modo[modoLuz].blanco / 100.0;
+
+  anillo.begin();
+  anillo.clear();
+  anillo.show();
+  for (uint8_t r = 0; r < NUM_ANILLOS; r++) {
+    reiniciarDestellos(destellos[r][0]);
+    reiniciarDestellos(destellos[r][1]);
+  }
+
+  delay(300);                    // deja que la fuente y los módulos se estabilicen
+
+  // Estado inicial de los botones (los módulos: lo que leen ahora es "suelto")
+  iniciarBoton(botonCalmo);
+  iniciarBoton(botonOcio);
+  iniciarBoton(botonManual);
+  detectarModulo(moduloPlaya);
+  detectarModulo(moduloBosque);
+
+  reiniciarBomba();              // 1) bomba, con el ritmo del modo
+  delay(ESPERA_ARRANQUE_MS);     //    espera a que pase el pico de arranque
+  escena = APAGADO;              // 2) el anillo aparece en Bosque con un fundido
+  cambiarEscena(BOSQUE);
+
+  Serial.println(F("Teclas: p b 1 2 3 0 i t ?"));
+  informarModulos();
+  informar();
+}
+
+void loop() {
+  // Módulos Playa y Bosque: la escena cambia al soltar el botón
+  if (actualizarBoton(moduloPlaya)  == -1) elegirEscena(PLAYA);
+  if (actualizarBoton(moduloBosque) == -1) elegirEscena(BOSQUE);
+
+  // Pulsadores de modo: cambian al presionar
+  if (actualizarBoton(botonCalmo)  == 1) elegirModoLuz(0);
+  if (actualizarBoton(botonOcio)   == 1) elegirModoLuz(1);
+  if (actualizarBoton(botonManual) == 1) elegirModoLuz(2);
+
+  leerSerie();
+  actualizarBomba();
+
+  dibujarAnillo();
+}
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PLANTILLA = $('plantilla').textContent.replace(/^\n/, '');
+
+/* ---------- datos ---------- */
+const EFECTOS = [
+  ['Fijo','Colores quietos'],
+  ['Respirar','Sube y baja suave'],
+  ['Ola','Los colores giran'],
+  ['Cometa','Una luz da vueltas'],
+  ['Titilar','Cada luz parpadea'],
+  ['Carrusel','Los colores avanzan'],
+  ['Vaivén','Va y vuelve'],
+  ['Doble cometa','Dos luces que se siguen'],
+  ['Latido','Dos golpes y pausa'],
+  ['Tormenta','Relámpagos de vez en cuando'],
+  ['Llama','Parpadeo como de vela'],
+  ['Gotas','Caen gotas de luz'],
+  ['Llenar','Se llena y se vacía'],
+  ['Espejo','Dos luces que se cruzan'],
+  ['Degradé','Colores quietos que respiran'],
+  ['Marquesina','Luces de teatro'],
+  ['Remolino','Franjas que giran rápido'],
+  ['Marea','Ondas de agua'],
+  ['Confeti','Colores que saltan'],
+  ['Fundido','Todo cambia de color lento'],
+  ['Aurora','Cortinas de luz que ondulan'],
+  ['Oleaje','Olas que van y vienen'],
+  ['Péndulo','Se mece de lado a lado'],
+  ['Lluvia','Gotas que caen al azar'],
+  ['Estrellas','Brillos sueltos en la noche'],
+  ['Burbujas','Suben por los dos lados'],
+  ['Amanecer','La luz sube desde abajo'],
+  ['Respiro alterno','Cada mitad respira a su turno'],
+  ['Pétalos','Flores de color que giran'],
+  ['Persecución','Un punto por color, en ronda'],
+  ['Ondas','Anillos de agua desde arriba'],
+  ['Escarcha','Colores quietos con destellos'],
+  ['Brasas','Brillo cálido que late'],
+  ['Medusa','Pulsos que avanzan'],
+  ['Pincel','Pinta el anillo color a color'],
+  ['Faro','Un haz ancho que gira'],
+  ['Corrientes','Dos colores en sentidos opuestos'],
+  ['Yin yang','Dos mitades que giran'],
+  ['Fuegos artificiales','Estallidos de color'],
+  ['Meditación','Cambio muy lento y respiración']
+];
+const PALETA = [
+  ['Rojo','#ff0000'],['Naranjo','#ff5000'],['Ámbar','#ffa000'],['Amarillo','#ffd800'],['Arena','#c89040'],['Lima','#8cff00'],['Verde','#00e020'],['Verde bosque','#0a6a14'],['Musgo','#4a6a08'],
+  ['Turquesa','#00d0a0'],['Cian','#00c8ff'],['Azul','#0050ff'],['Azul mar','#003a8a'],['Azul noche','#020a40'],['Índigo','#300aa0'],['Violeta','#8a00ff'],['Magenta','#ff00b0'],['Blanco frío','#b0c8ff']
+];
+const ESCENAS = ['playa','bosque'];
+const NOM_ESC = {playa:'Playa', bosque:'Bosque'};
+const NOM_DEST = {playa:'destellos de sol', bosque:'luciérnagas'};
+const NOM_MODO = ['Descanso calmo','Descanso ocio','Descanso manualidades'];
+const MAX_COL = 8;   // colores por anillo
+const N = 12;   // LED de cada anillo (WS2812 de 12 LED; el anillo 2 va encadenado al DO del anillo 1)
+
+// colores de partida: [escena][modo][anillo]
+const e = (ef, col, vel, dest, colDest, agua) => ({ef, col, vel, dest, colDest, agua, brillo: 100});
+const INICIAL = {
+  playa: [
+    [e(2, ['#00083a','#002a8a','#0080a0'], 0.5, true, '#b0e0ff', true), e(1, ['#003a8a','#006080'], 0.5, false, '#b0e0ff', true)],
+    [e(17, ['#003a8a','#00c0b0','#c89040'], 1, true, '#ffe0a0', true), e(2, ['#ff5010','#d01860','#ffa020','#0a2a6a'], 1, true, '#ffd080', true)],
+    [e(14, ['#c89040','#00c0b0'], 0.5, false, '#ffffff', false), e(0, ['#e0f0ff','#c89040'], 0.5, false, '#ffffff', false)]
+  ],
+  bosque: [
+    [e(2, ['#02200a','#1a8a1a','#046a46'], 0.5, true, '#ffb414', true), e(1, ['#0a6a14','#046a46'], 0.5, true, '#ffb414', false)],
+    [e(4, ['#004a14','#40c010','#a0e000'], 1, true, '#ff6a10', false), e(5, ['#200850','#10a080','#8020b0'], 1, true, '#a0ff40', true)],
+    [e(14, ['#4a6a08','#e09010'], 0.5, false, '#ffd040', false), e(0, ['#8cff00','#ffa000'], 0.5, false, '#ffd040', false)]
+  ]
+};
+// brillo, velocidad, luz blanca y bomba de cada modo (no se editan aquí; van igual a la fuente)
+const MODOS_INICIALES = [
+  {brillo:30, vel:0.5, blanco:0, bomba:{tipo:'pulsos', on:4, off:6}},
+  {brillo:80, vel:1, blanco:0, bomba:{tipo:'pulsos', on:8, off:2}},
+  {brillo:130, vel:0.5, blanco:45, bomba:{tipo:'continua', on:4, off:4}}
+];
+const clonar = o => JSON.parse(JSON.stringify(o));
+const anilloOk = x => x && Array.isArray(x.col) && x.col.length >= 1 && x.col.length <= MAX_COL && x.ef >= 0 && x.ef < EFECTOS.length;
+const modosOk = m => Array.isArray(m) && m.length === 3 && m.every(x => x && x.bomba);
+const valido = g => g && g.esc && modosOk(g.modos) && ESCENAS.every(k => Array.isArray(g.esc[k]) && g.esc[k].length === 3 && g.esc[k].every(m => Array.isArray(m) && m.length === 2 && m.every(anilloOk)));
+let S = {esc: clonar(INICIAL), modos: clonar(MODOS_INICIALES)};
+const conBrillo = g => { ESCENAS.forEach(k => g.esc[k].forEach(m => m.forEach(a => { a.brillo = 100; }))); return g; };   // brillo de cada anillo: siempre 100 %
+try {
+  const g = JSON.parse(localStorage.getItem('fuenteLED.v9'));
+  if (valido(g)) S = conBrillo(g);
+  else {   // lo guardado por la versión anterior (un juego de colores por escena) pasa al modo Ocio
+    for (const clave of ['fuenteLED.v4', 'fuenteLED.v5']) {
+      const v = JSON.parse(localStorage.getItem(clave));
+      if (v && v.esc && modosOk(v.modos) && ESCENAS.every(k => Array.isArray(v.esc[k]) && v.esc[k].length === 2 && v.esc[k].every(anilloOk))) {
+        ESCENAS.forEach(k => S.esc[k][1] = clonar(v.esc[k]));
+        S.modos = v.modos;
+        break;
+      }
+    }
+  }
+} catch (err) {}
+const guardarLocal = () => { try { localStorage.setItem('fuenteLED.v9', JSON.stringify(S)); } catch (err) {} };
+
+let esc = 'bosque', modoSel = 1, anilloSel = 0, slot = 0;
+let ant = {esc: 'bosque', modo: 1}, inicioFundido = -1e9, acento = '#79d48a';
+const E = () => S.esc[esc][modoSel][anilloSel];
+const MD = () => S.modos[modoSel];
+const nom = r => `Anillo ${r + 1}`;
+const rgb = h => [1,3,5].map(k => parseInt(h.slice(k,k+2),16));
+const hex2 = n => n.toString(16).padStart(2,'0');
+const aHex = (r,g,b) => '#' + hex2(r) + hex2(g) + hex2(b);
+const puntos = cols => '<span>' + cols.map(c => `<i style="background:${c}"></i>`).join('') + '</span>';
+
+/* ---------- interfaz ---------- */
+$('escenas').innerHTML = ESCENAS.slice().reverse().map(k => `<button class="op" data-k="${k}"><b>${NOM_ESC[k]}</b><span class="puntos"></span></button>`).join('');
+$('modos').innerHTML = NOM_MODO.map((n, k) => `<button class="op" data-m="${k}"><small>Modo ${k + 1}</small><b>${n.replace('Descanso ', 'Descanso<br>')}</b><span class="puntos"></span></button>`).join('');
+$('anillos').innerHTML = [0, 1].map(r => `<button class="op" data-r="${r}"><canvas width="88" height="88"></canvas><b>${nom(r)}</b></button>`).join('');
+// la paleta se puede editar: cada uno de los 18 colores se puede cambiar por otro (la página lo recuerda)
+let misColores = PALETA.map(([n, c]) => ({n, c}));
+try {
+  const g = JSON.parse(localStorage.getItem('fuenteLED.paleta'));
+  if (Array.isArray(g) && g.length === PALETA.length && g.every(x => /^#[0-9a-f]{6}$/i.test(x))) misColores = g.map((c, k) => ({n: c.toLowerCase() === PALETA[k][1] ? PALETA[k][0] : 'Color propio', c: c.toLowerCase()}));
+} catch (err) {}
+const guardarPaleta = () => { try { localStorage.setItem('fuenteLED.paleta', JSON.stringify(misColores.map(x => x.c))); } catch (err) {} };
+let editandoPaleta = false, idxPaleta = -1;
+function pintarPaleta() {
+  const m = E();
+  $('paleta').classList.toggle('editando', editandoPaleta);
+  $('paleta').innerHTML = misColores.map(({n, c}, k) => {
+    const marcado = editandoPaleta ? k === idxPaleta : c === m.col[slot];
+    return `<button style="background:${c}" data-k="${k}" title="${editandoPaleta ? 'Cambiar ' + n.toLowerCase() : n}" aria-label="${editandoPaleta ? 'Cambiar ' + n.toLowerCase() : n}" aria-pressed="${marcado}"></button>`;
+  }).join('');
+  $('editarPaleta').hidden = editandoPaleta;
+  $('editorPaleta').hidden = !editandoPaleta;
+  $('ayudaPaleta').textContent = editandoPaleta ? 'Editando la paleta: los anillos no cambian.' : 'Toca un círculo y luego elige su color. De 1 a 8 colores.';
+  const hay = idxPaleta >= 0;
+  $('colorPaleta').disabled = !hay;
+  if (hay) { $('colorPaleta').value = misColores[idxPaleta].c; $('hexPaleta').textContent = misColores[idxPaleta].c.toUpperCase(); }
+  else $('hexPaleta').textContent = '';
+  $('textoEditor').textContent = hay ? `Elige el nuevo color para el color ${idxPaleta + 1} de la paleta (${misColores[idxPaleta].n.toLowerCase()}).` : 'Toca un color de la paleta para cambiarlo.';
+}
+$('editarPaleta').onclick = () => { editandoPaleta = true; idxPaleta = -1; pintarPaleta(); };
+$('listoPaleta').onclick = () => { editandoPaleta = false; idxPaleta = -1; pintarPaleta(); aviso('Paleta guardada ✓'); };
+$('colorPaleta').oninput = ev => {
+  if (idxPaleta < 0) return;
+  const c = ev.target.value.toLowerCase();
+  misColores[idxPaleta] = {n: c === PALETA[idxPaleta][1] ? PALETA[idxPaleta][0] : 'Color propio', c};
+  guardarPaleta(); pintarPaleta();
+};
+$('restaurarPaleta').onclick = () => { misColores = PALETA.map(([n, c]) => ({n, c})); guardarPaleta(); pintarPaleta(); aviso('Se restauraron los 18 colores originales.'); };
+$('efectos').innerHTML = EFECTOS.map(([n,d],k) => `<button class="efecto" data-k="${k}" title="${d}"><canvas width="104" height="104"></canvas><b>${n}</b></button>`).join('');
+const miniAnillos = [...$('anillos').querySelectorAll('canvas')].map(c => c.getContext('2d'));
+const minis = [...$('efectos').querySelectorAll('canvas')].map(c => c.getContext('2d'));
+
+function pintar() {
+  const m = E();
+  document.body.dataset.esc = esc;
+  acento = getComputedStyle(document.body).getPropertyValue('--acc-luz').trim() || acento;   // color claro para la vista previa oscura
+  // paso 1: escenario (con los colores de su modo actual)
+  $('escenas').querySelectorAll('.op').forEach(b => {
+    const k = b.dataset.k;
+    b.setAttribute('aria-pressed', k === esc);
+    b.querySelector('.puntos').innerHTML = S.esc[k][modoSel].map(a => puntos(a.col)).join('');
+  });
+  // paso 2: modo (con los colores de cada modo en este escenario)
+  $('modos').querySelectorAll('.op').forEach(b => {
+    const k = +b.dataset.m;
+    b.setAttribute('aria-pressed', k === modoSel);
+    b.querySelector('.puntos').innerHTML = S.esc[esc][k].map(a => puntos(a.col)).join('');
+  });
+  $('titVista').innerHTML = `<b>${NOM_ESC[esc]}</b> · <b>${NOM_MODO[modoSel]}</b> · editando el <b>${nom(anilloSel).toLowerCase()}</b>`;
+  // paso 3: anillo, colores y secuencia
+  $('anillos').querySelectorAll('.op').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === anilloSel));
+  $('copiarOtro').textContent = `Copiar estos colores al ${nom(1 - anilloSel).toLowerCase()}`;
+  if (slot >= m.col.length) slot = m.col.length - 1;
+  $('slots').innerHTML = m.col.map((c,k) => `<button class="slot" data-k="${k}" aria-pressed="${k===slot}" aria-label="Color ${k+1}" style="background:${c}">${k===slot && m.col.length>1 ? '<span class="x" data-quitar="1" title="Quitar este color">×</span>' : ''}</button>`).join('')
+    + `<button class="mas" id="mas" title="Añadir un color" aria-label="Añadir un color" ${m.col.length>=MAX_COL?'disabled':''}>+</button>`;
+  $('otro').value = m.col[slot];
+  pintarPaleta();
+  $('efectos').querySelectorAll('.efecto').forEach((b,k) => b.setAttribute('aria-pressed', k === m.ef));
+}
+function cambio() { guardarLocal(); pintar(); marcarPendiente(); }
+
+function mostrar(nuevoEsc, nuevoModo) {
+  if (nuevoEsc === esc && nuevoModo === modoSel) return;
+  ant = {esc, modo: modoSel}; inicioFundido = performance.now();
+  esc = nuevoEsc; modoSel = nuevoModo; slot = 0;
+  pintar();
+}
+function elegirAnillo(r) { if (r === anilloSel) return; anilloSel = r; slot = 0; pintar(); }
+
+$('escenas').onclick = ev => { const b = ev.target.closest('.op'); if (b) mostrar(b.dataset.k, modoSel); };
+$('modos').onclick = ev => { const b = ev.target.closest('.op'); if (b) mostrar(esc, +b.dataset.m); };
+$('anillos').onclick = ev => { const b = ev.target.closest('.op'); if (b) elegirAnillo(+b.dataset.r); };
+$('anillo').onclick = ev => elegirAnillo(ev.offsetX < W / 2 ? 0 : 1);
+$('copiarOtro').onclick = () => {
+  const otro = 1 - anilloSel;
+  S.esc[esc][modoSel][otro] = clonar(E()); cambio();
+  aviso(`Listo: el ${nom(otro).toLowerCase()} quedó igual al ${nom(anilloSel).toLowerCase()}.`);
+};
+$('slots').onclick = ev => {
+  if (ev.target.id === 'mas') { const m = E(); if (m.col.length < MAX_COL) { m.col.push(m.col[m.col.length-1]); slot = m.col.length - 1; cambio(); } return; }
+  const b = ev.target.closest('.slot'); if (!b) return;
+  if (ev.target.dataset.quitar) { E().col.splice(+b.dataset.k, 1); slot = Math.max(0, slot - 1); cambio(); return; }
+  slot = +b.dataset.k; pintar();
+};
+$('paleta').onclick = ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const k = +b.dataset.k;
+  if (editandoPaleta) {                       // elegir qué color de la paleta cambiar y abrir el selector
+    idxPaleta = k; pintarPaleta();
+    const inp = $('colorPaleta');
+    try { inp.showPicker ? inp.showPicker() : inp.click(); } catch (err) {}
+    return;
+  }
+  E().col[slot] = misColores[k].c; cambio();
+};
+$('otro').oninput = ev => { E().col[slot] = ev.target.value; cambio(); };
+$('efectos').onclick = ev => { const b = ev.target.closest('.efecto'); if (!b) return; E().ef = +b.dataset.k; cambio(); };
+
+/* ---------- secuencias (la misma matemática que el código Arduino) ---------- */
+const TAU = Math.PI * 2;
+const onda = x => 0.5 + 0.5 * Math.sin(x);
+const mezclar = (a,b,t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t];
+const sumar = (a,b,k) => [a[0]+b[0]*k, a[1]+b[1]*k, a[2]+b[2]*k];
+const escalar = (a,k) => [a[0]*k, a[1]*k, a[2]*k];
+const colorN = (c,k) => c[((k % c.length) + c.length) % c.length];
+const frac = x => x - Math.floor(x);
+const entre01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const distC = (a, b) => { const d = Math.abs(a - b) % N; return d > N / 2 ? N - d : d; };
+// el mismo azar que el Nano (números de 16 bits)
+function azar8(x) {
+  x &= 0xFFFF;
+  x = (x ^ (x << 7)) & 0xFFFF;
+  x = x ^ (x >>> 9);
+  x = (x ^ (x << 8)) & 0xFFFF;
+  return (x ^ (x >>> 8)) & 255;
+}
+const azar = k => azar8(k) / 255;
+function paleta(c, p) {
+  const n = c.length; p = ((p % n) + n) % n;
+  const k = Math.floor(p); let f = p - k; f = f*f*(3 - 2*f);
+  return mezclar(c[k], c[(k+1) % n], f);
+}
+function efecto(ef, c, i, t) {
+  const n = c.length, a = i / N;
+  if (ef === 0) return c[Math.floor(i * n / N)];
+  if (ef === 1) { const ph = t*0.35, b = 0.5 - 0.5*Math.cos(TAU*ph); return escalar(colorN(c, Math.floor(ph)), 0.1 + 0.9*b); }
+  if (ef === 2) return escalar(paleta(c, a*n + t*0.25), 0.75 + 0.25*onda(TAU*a*2 + t*1.3));
+  if (ef === 3) {
+    const cabeza = ((t*0.5) % 1) * N; let d = cabeza - i; if (d < 0) d += N;
+    const cola = Math.exp(-d*0.9), vuelta = Math.floor(t*0.5);
+    const cc = n > 1 ? colorN(c.slice(1), vuelta) : c[0];
+    return sumar(escalar(c[0], n > 1 ? 0.12 : 0.06), cc, cola);
+  }
+  if (ef === 4) { let b = onda(t*(1.1 + 0.23*i) + i*2.1); b = b*b*b*b; return sumar(escalar(c[0], 0.08), colorN(c, i), b); }
+  if (ef === 5) {
+    const L = n > 1 ? c : [c[0], escalar(c[0], 0.08)];
+    const ph = t*0.8, k = Math.floor(ph); let f = ph - k; f = f*f*(3 - 2*f);
+    return mezclar(colorN(L, i + k), colorN(L, i + k + 1), f);
+  }
+  const c1 = colorN(c, 1), fondo = escalar(c[0], 0.08);
+  if (ef === 6) { const pos = (0.5 - 0.5*Math.cos(TAU*t*0.25)) * (N - 1), d = i - pos; return sumar(fondo, paleta(c, t*0.2), Math.exp(-d*d*0.5)); }
+  if (ef === 7) {
+    const cabeza = frac(t*0.5) * N;
+    let d1 = cabeza - i; if (d1 < 0) d1 += N;
+    let d2 = cabeza + N/2 - i; if (d2 >= N) d2 -= N; if (d2 < 0) d2 += N;
+    return sumar(escalar(c[0], Math.exp(-d1*0.9)), c1, Math.exp(-d2*0.9));
+  }
+  if (ef === 8) {
+    const ph = frac(t*0.8), x1 = ph - 0.1, x2 = ph - 0.3;
+    const b = Math.min(1, Math.exp(-x1*x1/0.003) + 0.6*Math.exp(-x2*x2/0.003));
+    return escalar(colorN(c, Math.floor(t*0.8)), 0.08 + 0.92*b);
+  }
+  if (ef === 9) { let f = onda(t*7.3) * onda(t*3.1 + 1) * onda(t*1.7 + 2); f = f*f*f; f = f*f; return sumar(escalar(c[0], 0.12), c1, f * (0.6 + 0.4*onda(i*1.3 + t*20))); }
+  if (ef === 10) { const b = 0.55 + 0.45*(onda(t*7 + i*1.7)*0.5 + onda(t*13 + i*2.9)*0.3 + onda(t*3.1 + i)*0.2); return escalar(mezclar(c[0], c1, onda(t*5 + i*1.3)), b); }
+  if (ef === 11) { const x = t*0.5 + i*0.618, k = Math.floor(x); return sumar(escalar(c[0], 0.05), colorN(c, k + i), Math.exp(-(x - k)*6)); }
+  if (ef === 12) {
+    const x = t*0.15, vuelta = Math.floor(x), ph = (x - vuelta) * 2;
+    const nivel = ph < 1 ? ph*N : (2 - ph)*N;
+    return sumar(escalar(c[0], 0.04), colorN(c, vuelta), Math.max(0, Math.min(1, nivel - i)));
+  }
+  if (ef === 13) { const pos = (0.5 - 0.5*Math.cos(TAU*t*0.3)) * N/2, j = i <= N/2 ? i : N - i, d = j - pos; return sumar(escalar(c[0], 0.1), paleta(c, t*0.2), Math.exp(-d*d*0.6)); }
+  if (ef === 14) return escalar(paleta(c, a*n), 0.55 + 0.45*onda(t*0.8));
+  if (ef === 15) { const paso = Math.floor(t*4); return (i + paso) % 3 === 0 ? colorN(c, Math.floor(paso/3)) : escalar(c[0], 0.05); }
+  if (ef === 16) return paleta(c, a*n*2 - t*0.8);
+  if (ef === 17) { let b = onda(TAU*a - t*1.5); b = b*b; return escalar(mezclar(c[0], c1, b), 0.2 + 0.8*b); }
+  if (ef === 18) { const x = t*1.5 + i*0.37, k = Math.floor(x); let e = 1 - (x - k); e = e*e; return escalar(colorN(c, k*7 + i*5 + (k*i) % 3), e); }
+  if (ef === 20) { const p = n*(0.5 + 0.5*Math.sin(TAU*a + t*0.4)) + t*0.1; return escalar(paleta(c, p), 0.35 + 0.65*onda(TAU*a*2 - t*0.7)); }
+  if (ef === 21) { const b = onda(TAU*a*3 - t*2) * onda(TAU*a - t*0.5); return escalar(paleta(c, a*n + t*0.05), 0.12 + 0.88*b); }
+  if (ef === 22) { const d = distC(i, N/2 + Math.sin(t*1.2)*N*0.3); return sumar(escalar(c[0], 0.06), paleta(c, t*0.1), Math.exp(-d*d*0.6)); }
+  if (ef === 23) {
+    const x = t*0.7 + azar(i*7)*3, k = Math.floor(x);
+    if (azar(k*11 + i*3) > 0.45) return escalar(c[0], 0.04);
+    return sumar(escalar(c[0], 0.04), colorN(c, k + i), Math.exp(-(x - k)*5));
+  }
+  if (ef === 24) {
+    const x = t*0.5 + azar(i*5 + 1)*4, k = Math.floor(x);
+    const b = azar(k*13 + i*7) < 0.4 ? Math.sin(Math.PI*(x - k)) : 0;
+    return sumar(escalar(c[0], 0.05), colorN(c, k*3 + i), b*b*b);
+  }
+  if (ef === 25) {
+    let s = escalar(c[0], 0.05);
+    for (let j = 0; j < 3; j++) {
+      const p = frac(t*0.25 + j/3), h = N/2*(1 - p), d = Math.min(distC(i, h), distC(i, N - h));
+      s = sumar(s, colorN(c, j), Math.exp(-d*d*1.2) * Math.sin(Math.PI*p));
+    }
+    return s;
+  }
+  if (ef === 26) { const h = 0.5 - 0.5*Math.cos(TAU*a), b = entre01((onda(t*0.4 - 1.57)*1.3 - (1 - h))*3); return escalar(paleta(c, (1 - h)*(n - 1)), 0.05 + 0.95*b); }
+  if (ef === 27) { const mitad = i < Math.floor(N/2), b = 0.5 - 0.5*Math.cos(TAU*t*0.3 + (mitad ? 0 : Math.PI)); return escalar(colorN(c, mitad ? 0 : 1), 0.08 + 0.92*b); }
+  if (ef === 28) { const m = Math.max(3, n), x = a*m + t*0.1, k = Math.floor(x), s = Math.sin(Math.PI*(x - k)); return escalar(colorN(c, k), s*s); }
+  if (ef === 29) {
+    const m = Math.max(2, n); let s = [0,0,0];
+    for (let j = 0; j < m; j++) { const d = distC(i, frac(t*0.3 + j/m)*N); s = sumar(s, colorN(c, j), Math.exp(-d*d*1.5)); }
+    return s;
+  }
+  if (ef === 30) { const d = (i <= Math.floor(N/2) ? i : N - i) / (N/2), b = onda(TAU*(d*1.5 - t*0.6)); return escalar(paleta(c, d*(n - 1) + t*0.1), 0.08 + 0.92*b*b); }
+  if (ef === 31) {
+    const x = t*0.8 + azar(i*3 + 2)*5, k = Math.floor(x);
+    const b = azar(k*17 + i) > 0.8 ? Math.exp(-(x - k)*6) : 0;
+    return sumar(escalar(c[Math.floor(i*n/N)], 0.55), [255,255,255], b*0.8);
+  }
+  if (ef === 32) { let b = onda(t*(0.5 + azar(i*9 + 4)*0.8) + azar(i*5 + 3)*6.28); b = b*b; return escalar(mezclar(c[0], c1, b), 0.15 + 0.85*b); }
+  if (ef === 33) { let b = onda(t*1.5 - TAU*a); b = b*b; b = b*b; return escalar(paleta(c, t*0.1 + a), 0.06 + 0.94*b*(0.4 + 0.6*onda(t*0.5))); }
+  if (ef === 34) { const x = t*0.25, v = Math.floor(x); return mezclar(colorN(c, v), colorN(c, v + 1), entre01((x - v)*N - i)); }
+  if (ef === 35) { const d = distC(i, frac(t*0.2)*N); return sumar(escalar(c[0], 0.08), c1, Math.exp(-d*d*0.15)); }
+  if (ef === 36) { const b1 = onda(TAU*a - t), b2 = onda(TAU*a*2 + t*0.8); return sumar(escalar(c[0], b1*b1*b1), c1, b2*b2*b2); }
+  if (ef === 37) return mezclar(c[0], c1, onda(TAU*a + t*0.5));
+  if (ef === 38) {
+    const x = t*0.5, k = Math.floor(x), f = x - k;
+    const d = distC(i, azar8(k*29 + 7) % N) - f*N/2;
+    return sumar(escalar(c[0], 0.03), colorN(c, k), Math.exp(-d*d*1.5) * (1 - f));
+  }
+  if (ef === 39) return escalar(paleta(c, t*0.05), 0.55 + 0.45*onda(t*0.5));
+  return paleta(c, t*0.15);
+}
+// destellos al azar, como luciérnagas o brillos de sol
+const rnd = (a,b) => a + Math.floor(Math.random() * (b - a));
+const grupo = () => ({d: Array.from({length:3}, () => ({led:-1, ini:0, dur:1})), prox:0});
+const destellos = {playa: [grupo(), grupo()], bosque: [grupo(), grupo()]};
+function actualizar(g, ahora, dMin, dMax, eMin, eMax, vel) {
+  g.d.forEach(x => { if (x.led >= 0 && ahora - x.ini >= x.dur) x.led = -1; });
+  if (ahora >= g.prox) { const l = g.d.find(x => x.led < 0); if (l) { l.led = rnd(0,N); l.ini = ahora; l.dur = rnd(dMin,dMax); } g.prox = ahora + rnd(eMin,eMax) / vel; }
+}
+function brilloDestello(g, i, ahora) {
+  let s = 0;
+  for (const x of g.d) { if (x.led < 0) continue; let e = Math.sin(Math.PI*(ahora - x.ini)/x.dur); e *= e;
+    if (x.led === i) s += e; else if ((x.led+1)%N === i || (x.led+N-1)%N === i) s += e*0.18; }
+  return Math.min(1, s);
+}
+const reflejo = (i,t) => { const a = TAU*i/N; return 1 + 0.22*(Math.sin(a*2 + t*1.6)*0.6 + Math.sin(a*5 - t*2.3 + 1.7)*0.4); };
+const BLANCO = [170,140,100];
+// color de un LED de un anillo en un escenario y modo (sin la luz blanca del modo)
+function base(k, m, r, i, t, ahora) {
+  const a = S.esc[k][m][r], col = a.col.map(rgb);
+  let c = efecto(a.ef, col, i, t * a.vel);
+  if (a.agua) c = escalar(c, reflejo(i, t));
+  if (a.dest) c = sumar(c, rgb(a.colDest), brilloDestello(destellos[k][r], i, ahora));
+  return c;
+}
+
+/* ---------- dibujo ---------- */
+const lim = v => Math.max(0, Math.min(255, Math.round(v)));
+const aPantalla = v => Math.round(255 * Math.min(1, (v/255) * 2.2) ** (1/2.2));
+const cv = $('anillo'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+// capas fuera de pantalla: los anillos (para poder reflejarlos) y el agua (a media resolución, así se ve difusa)
+const capa = document.createElement('canvas'), cc = capa.getContext('2d');
+const agua = document.createElement('canvas'), ca = agua.getContext('2d');
+let DPR = 1;
+// difuminado del reflejo (0 = nítido, se ve cada LED; 100 = solo la luz general). Solo cambia la vista previa.
+let difu = 40;
+try { const v = +localStorage.getItem('fuenteLED.difu'); if (localStorage.getItem('fuenteLED.difu') !== null && v >= 0 && v <= 100) difu = v; } catch (err) {}
+const pintarDifu = () => { $('difu').value = difu; $('vDifu').textContent = difu + ' %'; };
+pintarDifu();
+$('difu').oninput = ev => { difu = +ev.target.value; pintarDifu(); try { localStorage.setItem('fuenteLED.difu', difu); } catch (err) {} };
+const conFiltro = 'filter' in CanvasRenderingContext2D.prototype;
+const medir = () => {
+  const r = $('fig').getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height; DPR = d;
+  cv.width = capa.width = Math.max(1, Math.round(W*d)); cv.height = capa.height = Math.max(1, Math.round(H*d));
+  ctx.setTransform(d,0,0,d,0,0); cc.setTransform(d,0,0,d,0,0);
+};
+new ResizeObserver(medir).observe($('fig'));
+const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+
+function dibujarAro(g, cx, cy, R, leds) {
+  const pant = leds.map(v => v.map(aPantalla));
+  g.globalCompositeOperation = 'source-over';
+  g.lineWidth = R*0.26; g.strokeStyle = '#121614'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  const lado = R*0.16;
+  pant.forEach((p, i) => {
+    const ang = -Math.PI/2 + TAU*i/N, x = cx + Math.cos(ang)*R, y = cy + Math.sin(ang)*R;
+    const fuerza = Math.max(...p) / 255;
+    g.save(); g.translate(x,y); g.rotate(ang); g.fillStyle = '#d9d7cf'; g.fillRect(-lado/2,-lado/2,lado,lado); g.restore();
+    g.globalCompositeOperation = 'lighter';
+    const rr = R*0.6, halo = g.createRadialGradient(x,y,0,x,y,rr);
+    halo.addColorStop(0, `rgba(${p},${Math.min(1, 0.2 + fuerza*1.2)})`);
+    halo.addColorStop(0.25, `rgba(${p},${Math.min(0.7, fuerza*0.8)})`);
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(x,y,rr,0,TAU); g.fill();
+    g.fillStyle = `rgb(${p.map(q => Math.min(255, q + fuerza*70))})`;
+    g.beginPath(); g.arc(x,y,lado*0.36,0,TAU); g.fill();
+    g.globalCompositeOperation = 'source-over';
+  });
+}
+// versión liviana para las miniaturas
+function dibujarMini(g, tam, leds) {
+  g.clearRect(0, 0, tam, tam);
+  const cx = tam/2, R = tam*0.36;
+  g.lineWidth = R*0.24; g.strokeStyle = '#141b18'; g.beginPath(); g.arc(cx, cx, R, 0, TAU); g.stroke();
+  g.globalCompositeOperation = 'lighter';
+  leds.forEach((v, i) => {
+    const p = v.map(aPantalla), ang = -Math.PI/2 + TAU*i/N, x = cx + Math.cos(ang)*R, y = cx + Math.sin(ang)*R;
+    g.fillStyle = `rgba(${p},0.35)`; g.beginPath(); g.arc(x,y,R*0.3,0,TAU); g.fill();
+    g.fillStyle = `rgb(${p})`; g.beginPath(); g.arc(x,y,R*0.13,0,TAU); g.fill();
+  });
+  g.globalCompositeOperation = 'source-over';
+}
+// los dos anillos lado a lado (arriba) y su reflejo en el agua (abajo)
+function dibujarVista(g, w, h, aros, ahora) {
+  const hz = Math.round(h * 0.64);                       // borde del agua
+  const R = Math.min(w / 5.4, hz * 0.33), cy = hz * 0.46, cxs = [w * 0.27, w * 0.73];
+  // 1) los anillos se dibujan en una capa aparte
+  const c = cc;
+  c.clearRect(0, 0, w, h);
+  aros.forEach((leds, r) => {
+    const cx = cxs[r], pant = leds.map(v => v.map(aPantalla));
+    const pm = [0,1,2].map(k => Math.round(pant.reduce((s,p) => s + p[k], 0) / N));
+    c.globalCompositeOperation = 'lighter';
+    const fondo = c.createRadialGradient(cx, cy, R*0.2, cx, cy, R*2);
+    fondo.addColorStop(0, `rgba(${pm},0.3)`); fondo.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = fondo; c.fillRect(0, 0, w, hz);
+    c.globalCompositeOperation = 'source-over';
+  });
+  aros.forEach((leds, r) => dibujarAro(c, cxs[r], cy, R, leds));
+  // 2) en pantalla: los anillos arriba y el agua abajo
+  g.clearRect(0, 0, w, h);
+  g.drawImage(capa, 0, 0, capa.width, hz * DPR, 0, 0, w, hz);
+  // posición y color de cada LED, para su destello en el agua
+  const luces = [];
+  aros.forEach((leds, r) => leds.forEach((v, i) => {
+    const ang = -Math.PI/2 + TAU*i/N;
+    luces.push({x: cxs[r] + Math.cos(ang)*R, y: cy + Math.sin(ang)*R, p: v.map(aPantalla)});
+  }));
+  dibujarAgua(g, w, h, hz, cy - R * 1.5, ahora, luces);
+  // 3) aro del anillo elegido y nombres (encima, sin reflejo)
+  g.strokeStyle = acento; g.globalAlpha = 0.6; g.lineWidth = 1.5; g.setLineDash([4, 5]);
+  g.beginPath(); g.arc(cxs[anilloSel], cy, R * 1.32, 0, TAU); g.stroke();
+  g.setLineDash([]); g.globalAlpha = 1;
+  g.textAlign = 'center'; g.font = '600 15px Inter, system-ui, sans-serif';
+  [0, 1].forEach(r => {
+    g.fillStyle = r === anilloSel ? acento : '#9fb3aa';
+    g.fillText(nom(r), cxs[r], Math.min(cy + R*1.16 + 20, hz - 8));
+  });
+}
+// Reflejo: cada franja del agua copia, invertida, una franja de los anillos, corrida por las ondas.
+// Más abajo (más cerca de quien mira) el reflejo ondula más y se apaga.
+// Todo se arma en una capa a media resolución y se difumina según la barra.
+function dibujarAgua(g, w, h, hz, arriba, ahora, luces) {
+  const ah = h - hz, aw2 = Math.max(1, Math.round(w / 2)), ah2 = Math.max(1, Math.round(ah / 2));
+  if (agua.width !== aw2 || agua.height !== ah2) { agua.width = aw2; agua.height = ah2; }
+  const t = quieto.matches ? 0 : ahora / 1000, d01 = difu / 100;
+  const k = Math.max(0.3, (hz - Math.max(0, arriba)) / ah);   // cuánto se aplasta el reflejo
+  ca.clearRect(0, 0, aw2, ah2);
+  ca.globalCompositeOperation = 'source-over';
+  for (let y = 0; y < ah2; y++) {
+    const p = y / ah2;                                         // 0 junto al borde, 1 abajo
+    const sy = hz - (y * 2 + 1) * k;                           // franja de origen (invertida)
+    if (sy < 0) break;
+    const corrido = Math.sin(y * 0.9 - t * 2.4) * (0.6 + p * 2.5) + Math.sin(y * 0.31 + t * 1.3) * (0.4 + p * 1.6);
+    ca.globalAlpha = 0.08 + 0.72 * Math.pow(1 - p, 1.4);
+    ca.drawImage(capa, 0, Math.max(0, (sy - k) * DPR), capa.width, Math.max(1, 2 * k * DPR), corrido / 2, y, aw2, 1);
+  }
+  ca.globalAlpha = 1;
+  // cada LED deja en el agua un destello de su color, alargado hacia abajo y ondulando
+  // (con más difuminado el destello se abre y se junta con los vecinos)
+  ca.globalCompositeOperation = 'lighter';
+  for (const l of luces) {
+    const fuerza = Math.max(...l.p) / 255;
+    if (fuerza < 0.03) continue;
+    const yr = hz + (hz - l.y) / k;
+    if (yr > h + 10) continue;
+    const q = Math.min(1, (yr - hz) / ah);
+    const xr = l.x + Math.sin((yr - hz) * 0.45 - t * 2.4) * (1.2 + q * 5) + Math.sin(l.x * 0.05 + t * 1.1) * (0.5 + q * 2);
+    const ancho = (3 + q * 4) * (1 + d01 * 2.2), alto = (7 + q * 16) * (1 + d01 * 0.8);
+    ca.save();
+    ca.translate(xr / 2, (yr - hz) / 2); ca.scale(1, alto / ancho);
+    const luz = ca.createRadialGradient(0, 0, 0, 0, 0, ancho / 2);
+    luz.addColorStop(0, `rgba(${l.p},${(0.25 + 0.65 * fuerza) * (1 - q * 0.6)})`);
+    luz.addColorStop(1, `rgba(${l.p},0)`);
+    ca.fillStyle = luz; ca.beginPath(); ca.arc(0, 0, ancho / 2, 0, TAU); ca.fill();
+    ca.restore();
+  }
+  ca.globalCompositeOperation = 'source-over';
+  // fondo del agua y reflejo encima, difuminado según la barra
+  const fondo = g.createLinearGradient(0, hz, 0, h);
+  fondo.addColorStop(0, '#062028'); fondo.addColorStop(1, '#01080c');
+  g.fillStyle = fondo; g.fillRect(0, hz, w, ah);
+  g.save();
+  g.beginPath(); g.rect(0, hz, w, ah); g.clip();               // el difuminado no sube sobre los anillos
+  g.globalCompositeOperation = 'lighter'; g.imageSmoothingEnabled = true;
+  const radio = d01 * 14;
+  if (conFiltro && radio > 0.3) g.filter = `blur(${radio.toFixed(1)}px)`;
+  g.drawImage(agua, 0, hz, w, ah);
+  if (d01 > 0.3) { g.globalAlpha = Math.min(1, (d01 - 0.3) * 1.3); g.drawImage(agua, 0, hz, w, ah); }   // al difuminar, la luz no se apaga
+  g.filter = 'none'; g.globalAlpha = 1;
+  // brillos finos que corren por la superficie
+  for (let j = 0; j < 6; j++) {
+    const y = hz + 4 + ((j * 0.173 + t * 0.02 * (1 + j % 3)) % 1) * (ah - 8);
+    const x = ((j * 0.37 + t * 0.05 * (j % 2 ? 1 : -1)) % 1 + 1) % 1 * w;
+    const largo = w * (0.08 + 0.05 * (j % 3));
+    const brillo = g.createLinearGradient(x - largo, 0, x + largo, 0);
+    brillo.addColorStop(0, 'rgba(150,205,255,0)'); brillo.addColorStop(0.5, 'rgba(150,205,255,0.10)'); brillo.addColorStop(1, 'rgba(150,205,255,0)');
+    g.fillStyle = brillo; g.fillRect(x - largo, y, largo * 2, 1);
+  }
+  g.restore();
+  g.fillStyle = 'rgba(150,205,255,0.22)'; g.fillRect(0, hz, w, 1);   // borde del agua
+  g.textAlign = 'left'; g.font = '500 11px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(159,179,170,0.75)';
+  g.fillText('Reflejo en el agua', 10, h - 9);
+}
+
+let ultimo = 0, tAnim = 0, act = null;
+function cuadro(ahora) {
+  const dt = ultimo ? Math.min(200, ahora - ultimo) : 0; ultimo = ahora;
+  const md = MD();
+  if (!act) act = {brillo: md.brillo, vel: md.vel, blanco: md.blanco / 100};
+  const k = Math.min(1, dt / 700);
+  act.brillo += (md.brillo - act.brillo) * k;
+  act.vel += (md.vel - act.vel) * k;
+  act.blanco += (md.blanco / 100 - act.blanco) * k;
+  tAnim += dt / 1000 * act.vel;
+  const t = tAnim;
+  for (const g of destellos.playa) actualizar(g, ahora, 500, 1200, 700, 2200, act.vel);
+  for (const g of destellos.bosque) actualizar(g, ahora, 1400, 3200, 1500, 4500, act.vel);
+  let f = (ahora - inicioFundido) / 1200; if (f > 1) f = 1; f = f*f*(3 - 2*f);
+  // el brillo de la vista previa se sube un poco para que se vea bien en pantalla
+  const escala = Math.max(act.brillo, 70) / 255, aros = [[], []];
+  for (let r = 0; r < 2; r++) for (let i = 0; i < N; i++) {
+    const fin = (k, m) => escalar(mezclar(base(k, m, r, i, t, ahora), BLANCO, act.blanco), S.esc[k][m][r].brillo / 100);
+    let c = fin(esc, modoSel);
+    if (f < 1) c = mezclar(fin(ant.esc, ant.modo), c, f);
+    aros[r].push(c.map(x => lim(x * escala)));
+  }
+  dibujarVista(ctx, W, H, aros, ahora);
+  // botones de anillo: cada uno con su anillo animado
+  miniAnillos.forEach((g, r) => {
+    const l = []; for (let i = 0; i < N; i++) l.push(base(esc, modoSel, r, i, t, ahora).map(x => lim(x * S.esc[esc][modoSel][r].brillo / 100) * 0.34));
+    dibujarMini(g, 88, l);
+  });
+  // secuencias, con los colores del anillo elegido
+  const m = E(), col = m.col.map(rgb);
+  minis.forEach((g, j) => {
+    const l = []; for (let i = 0; i < N; i++) l.push(efecto(j, col, i, t * m.vel).map(x => lim(x) * 0.32));
+    dibujarMini(g, 104, l);
+  });
+  requestAnimationFrame(cuadro);
+}
+
+/* ---------- bytes (el mismo orden que struct Config del Arduino) ---------- */
+function bytesModo(m) {
+  const t = m.bomba.tipo;
+  return [Math.round(m.brillo), Math.round(m.vel * 10), Math.round(m.blanco),
+    t === 'apagada' ? 0 : t === 'continua' ? 1 : Math.round(m.bomba.on * 2),
+    t === 'pulsos' ? Math.round(m.bomba.off * 2) : 0];
+}
+// lee un anillo desde la posición p; k = espacios de color que trae (4 en versiones anteriores, 8 ahora)
+function leerAnillo(b, p, k = MAX_COL, traeBrillo = false) {
+  const n = Math.max(1, Math.min(k, b[p + 2])), col = [], q = p + 3 + 3 * k;
+  const brillo = 100;   // el brillo por anillo ya no se ajusta en la página
+  for (let j = 0; j < n; j++) col.push(aHex(...b.slice(p + 3 + j * 3, p + 6 + j * 3)));
+  return {ef: Math.min(b[p], EFECTOS.length - 1), vel: (b[p + 1] || 10) / 10, col,
+          dest: !!b[q], colDest: aHex(b[q + 1], b[q + 2], b[q + 3]), agua: !!b[q + 4], brillo};
+}
+function leerModos(b, p) {
+  return [0, 1, 2].map(k => {
+    const [brillo, v10, blanco, on, off] = b.slice(p + k * 5, p + k * 5 + 5), prev = S.modos[k];
+    const bomba = on === 0 ? {tipo:'apagada', on: prev.bomba.on, off: prev.bomba.off}
+      : off === 0 ? {tipo:'continua', on: prev.bomba.on, off: prev.bomba.off}
+      : {tipo:'pulsos', on: on / 2, off: off / 2};
+    return {brillo, vel: (v10 || 10) / 10, blanco, bomba};
+  });
+}
+
+/* ---------- importar un .ino generado por esta página ---------- */
+function importarTexto(txt) {
+  const mp = txt.match(/\/\/ PALETA: ((?:#[0-9a-fA-F]{6}[ \t]*){18})/);
+  const pal = mp ? mp[1].trim().split(/\s+/).map(c => c.toLowerCase()) : null;
+  const m = txt.match(/const\s+Config\s+CONFIG_FABRICA(?:\s+PROGMEM)?\s*=\s*\{([\s\S]*?)\n\};/);
+  if (!m) return null;
+  const limpio = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const b = (limpio.match(/\d+/g) || []).map(Number);
+  if (b.some(x => x > 255)) return null;
+  if (b.length === 411 || b.length === 399 || b.length === 255) {   // escenario × modo × anillo
+    const k = b.length === 255 ? 4 : 8, traeBrillo = b.length === 411, largo = 8 + 3 * k + (traeBrillo ? 1 : 0);
+    let p = 0; const esc_ = {};
+    for (const e_ of ESCENAS) esc_[e_] = [0, 1, 2].map(() => [0, 1].map(() => { const a = leerAnillo(b, p, k, traeBrillo); p += largo; return a; }));
+    return {datos: {esc: esc_, modos: leerModos(b, p)}, antiguo: false, paleta: pal};
+  }
+  if (b.length === 95 || b.length === 104) {          // versión anterior: un juego de colores por escenario
+    const datos = clonar(S);
+    ESCENAS.forEach((k, ki) => datos.esc[k][1] = [0, 1].map(r => leerAnillo(b, (ki * 2 + r) * 20, 4)));
+    datos.modos = leerModos(b, 80);
+    return {datos, antiguo: true, paleta: pal};
+  }
+  return null;
+}
+$('importar').onclick = () => $('archivo').click();
+$('archivo').onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  const r = importarTexto(await f.text());
+  if (!r) { estado(`<b>${txt(f.name)}</b> no tiene colores de la fuente. Elige un .ino hecho con esta página.`); return; }
+  S = r.datos; slot = 0; guardarLocal();
+  if (r.paleta) { misColores = r.paleta.map((c, k) => ({n: c === PALETA[k][1] ? PALETA[k][0] : 'Color propio', c})); guardarPaleta(); }
+  pintar();
+  estado(r.antiguo
+    ? `Importado <b>${txt(f.name)}</b>. Era de la versión anterior: sus colores quedaron en el modo Descanso ocio.`
+    : `Importado <b>${txt(f.name)}</b>. Cambia lo que quieras y pulsa Generar código.`);
+  aviso('Colores importados ✓');
+};
+
+/* ---------- código Arduino ---------- */
+const nombreVel = v => v <= 0.5 ? 'lenta' : v >= 1.8 ? 'rápida' : 'normal';
+const cTrio = h => { const [r,g,b] = rgb(h); return `{ ${String(r).padStart(3)}, ${String(g).padStart(3)}, ${String(b).padStart(3)} }`; };
+const pad = (v, n) => String(v).padStart(n);
+const pct = b => Math.round(b / 2.55) + ' %';
+const seg = s => String(s).replace('.', ',') + ' s';
+const textoBomba = b => b.tipo === 'continua' ? 'continua' : b.tipo === 'apagada' ? 'apagada' : `${seg(b.on)} encendida / ${seg(b.off)} apagada`;
+function resumenAnillo(a, k) {
+  const n = a.col.length;
+  return `${EFECTOS[a.ef][0]}, ${n} color${n > 1 ? 'es' : ''}` + (a.dest ? `, ${NOM_DEST[k]}` : '') + (a.agua ? ', reflejo de agua' : '');
+}
+function lineaAnillo(k, m, r) {
+  const a = S.esc[k][m][r];
+  const cols = [...Array(MAX_COL).keys()].map(j => a.col[j] ? cTrio(a.col[j]) : '{   0,   0,   0 }').join(', ');
+  return `        { ${pad(a.ef,2)}, ${pad(Math.round(a.vel*10),2)}, ${a.col.length}, { ${cols} }, ${a.dest ? 1 : 0}, ${cTrio(a.colDest)}, ${a.agua ? 1 : 0}, ${pad(a.brillo,3)} },   // anillo ${r + 1}: ${resumenAnillo(a, k)}, brillo ${a.brillo} %`;
+}
+const bloqueEscena = k => `    { // ${NOM_ESC[k].toUpperCase()}
+${[0, 1, 2].map(m => `      { // modo ${m + 1} ${NOM_MODO[m]}
+${lineaAnillo(k, m, 0)}
+${lineaAnillo(k, m, 1)}
+      },`).join('\n')}
+    },`;
+function lineaModo(m, k) {
+  const b = bytesModo(m);
+  return `    { ${pad(b[0],3)}, ${pad(b[1],2)}, ${pad(b[2],3)}, ${pad(b[3],2)}, ${pad(b[4],2)} },   // ${k + 1} ${NOM_MODO[k]}: brillo ${pct(m.brillo)}, velocidad ${nombreVel(m.vel)}, luz blanca ${m.blanco} %, bomba ${textoBomba(m.bomba)}`;
+}
+function generar() {
+  const hoy = new Date().toLocaleDateString('es-CL');
+  const resumen = [`  (descargada el ${hoy})`];
+  for (const k of ESCENAS) for (let m = 0; m < 3; m++) {
+    resumen.push(`    ${(NOM_ESC[k] + ' · ' + NOM_MODO[m]).toUpperCase()}`);
+    for (let r = 0; r < 2; r++) resumen.push(`      anillo ${r + 1}: ${resumenAnillo(S.esc[k][m][r], k)}`);
+  }
+  const usadas = [...new Set(ESCENAS.flatMap(k => S.esc[k].flatMap(m => m.map(a => a.ef))))].sort((x, y) => x - y);
+  const mascara = usadas.reduce((m, k) => m | (1n << BigInt(k)), 0n);
+  const C = `// PALETA: ${misColores.map(x => x.c).join(' ')}
+
+// ---------- SECUENCIAS QUE SE USAN ----------
+// Solo se incluyen en el Nano las secuencias elegidas en la página (así ocupa menos memoria):
+// ${usadas.map(k => k + ' ' + EFECTOS[k][0]).join(', ')}
+const unsigned long long SEC_USADAS = 0x${mascara.toString(16).toUpperCase()}ULL;
+#define USA(n) ((SEC_USADAS >> (n)) & 1)
+
+// ---------- CONFIGURACIÓN DE FÁBRICA (la escribe la página al descargar el código) ----------
+// Secuencias: ${EFECTOS.map((x,k) => k + ' ' + x[0]).join(', ')}
+// Cada anillo: secuencia, velocidad x10, cantidad de colores, 8 colores {R,G,B}, destellos, color de destellos, reflejo de agua, brillo %
+// (PROGMEM: queda en la memoria de programa y no ocupa la RAM del Nano)
+const Config CONFIG_FABRICA PROGMEM = {
+  {
+${bloqueEscena('playa')}
+${bloqueEscena('bosque')}
+  },
+  {
+    // brillo (0-255), velocidad x10, luz blanca %, bomba encendida, bomba apagada (en medios segundos)
+    // (bomba encendida 0 = bomba apagada en ese modo; bomba apagada 0 = bomba continua)
+${S.modos.map(lineaModo).join('\n')}
+  }
+};`;
+  return PLANTILLA.replace('@@RESUMEN@@', () => resumen.join('\n')).replace('//@@CONFIG@@', () => C);
+}
+
+/* ---------- generar el .ino (se descarga directo) ---------- */
+const SKETCH = 'fuente_led_protoboard_v3_colores';
+const txt = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function estado(html) { $('estado').innerHTML = html; }
+function aviso(t) { const m = $('msg'); m.textContent = t; m.classList.add('ver'); clearTimeout(aviso.t); aviso.t = setTimeout(() => m.classList.remove('ver'), 4000); }
+function marcarPendiente() { $('generar').textContent = 'Generar código'; }
+$('generar').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([generar()], {type: 'text/plain'}));
+  a.download = SKETCH + '.ino';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  $('generar').textContent = 'Código generado ✓';
+  estado(`Se guardó <b>${SKETCH}.ino</b> en tu carpeta de Descargas. Ábrelo con el IDE de Arduino (si te ofrece crear una carpeta para el archivo, acepta) y súbelo al Nano.`);
+};
+
+pintar();
+medir();
+requestAnimationFrame(cuadro);
+}
+</script>
+</body>
+</html>
